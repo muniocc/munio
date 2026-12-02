@@ -96,7 +96,7 @@ function topBar(path, solid) {
 
 function footer() {
   return `<div class="notice"><div class="w">${esc(BRAND.safetyLine)}</div></div>
-<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="/log">Log</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
+<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="${esc(BRAND.github)}">GitHub</a><a href="/log">Log</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
 }
 
 function layout({ title, description, path, origin, body, solid = true }) {
@@ -358,6 +358,7 @@ ${BRAND.safetyLine}
 - ${SITE}/safety : how it stays safe and what can still go wrong
 - ${SITE}/log : ship log
 - ${BRAND.x} : updates
+- ${BRAND.github} : code
 `;
 }
 

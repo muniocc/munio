@@ -171,8 +171,8 @@ assert.ok(!/<script/i.test(page), "site pages carry no scripts");
 assert.equal((page.match(/<input type="radio" name="demo"/g) || []).length, 4, "the what-if block has 4 cases");
 assert.equal((page.match(/ checked>/g) || []).length, 1, "one case is shown by default");
 assert.ok(
-  !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com)[a-z0-9.-]+\//i.test(page),
-  "no outside resources; links only to x.com and the chain explorer",
+  !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com|github\.com\/muniocc)[a-z0-9.-]+\//i.test(page),
+  "no outside resources; links only to x.com, our GitHub and the chain explorer",
 );
 for (const path of ["/start", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/security.txt"]) {
   res = await worker.fetch(new Request(`https://munio.test${path}`));

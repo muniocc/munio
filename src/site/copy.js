@@ -13,6 +13,7 @@ export const BRAND = {
   safetyLine:
     "munio.cc is our only site and @muniocc our only account. We never DM first and never ask for keys or seed phrases. Munio has no token yet; any token using our name is not ours.",
   x: "https://x.com/muniocc",
+  github: "https://github.com/muniocc/munio",
   xHandle: "@muniocc",
   email: "hello@munio.cc",
   artCredit: "An Iron Forge · Joseph Wright of Derby, 1772",
@@ -178,6 +179,13 @@ export const DEMO = [
 
 // Ship log. Dates in UTC. Every entry says what shipped and, where there is one, where to check it.
 export const LOG = [
+  {
+    date: "2 Dec 2026",
+    title: "Code is public",
+    text: "Everything that runs munio.cc is on GitHub under the MIT license: the site, the server, the tests and the brand templates.",
+    href: "https://github.com/muniocc/munio",
+    link: "github.com/muniocc/munio",
+  },
   {
     date: "2 Dec 2026",
     title: "munio.cc v1 is up",
