@@ -4,6 +4,7 @@ import { SERVER } from "./config.js";
 import { ADDR, SEL } from "./forge/rules.js";
 import { rpc, usdgBalance, readPolicy, readAllowance } from "./forge/chain.js";
 import { checkPayment } from "./forge/check.js";
+import { CARD_URI, CARD_MIME, CARD_HTML } from "./card.js";
 
 export const SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SENTINEL = "0x0000000000000000000000000000000000000001";
@@ -21,6 +22,7 @@ export const TOOLS = [
     description: "What the owner's Safe holds, who the Bot may pay, the cap per payment, and what is left of today's limit. Read from the chain.",
     inputSchema: { type: "object", properties: { safe: { ...ADDRESS, description: "The owner's Safe address" } }, required: ["safe"], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: true },
+    _meta: { ui: { resourceUri: CARD_URI } },
   },
   {
     name: "munio_check",
@@ -38,8 +40,11 @@ export const TOOLS = [
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
+    _meta: { ui: { resourceUri: CARD_URI } },
   },
 ];
+
+const CARD_RESOURCE = { uri: CARD_URI, name: "munio_card", title: "Munio card", description: "The Safe and the check verdict, inside the chat.", mimeType: CARD_MIME };
 
 const units = (usd) => BigInt(Math.round(Number(usd) * 1e6));
 const usd = (u) => Number(u) / 1e6;
@@ -113,7 +118,7 @@ export async function handleMessage(msg) {
     case "initialize":
       return ok(id, {
         protocolVersion: SUPPORTED_PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : SUPPORTED_PROTOCOLS[0],
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
         serverInfo: { name: SERVER.name, title: SERVER.title, version: SERVER.version },
         instructions: INSTRUCTIONS,
       });
@@ -129,6 +134,15 @@ export async function handleMessage(msg) {
         return ok(id, toolError("Could not read the chain right now. Try again in a minute."));
       }
     }
+    case "resources/list":
+      return ok(id, { resources: [CARD_RESOURCE] });
+    case "resources/templates/list":
+      return ok(id, { resourceTemplates: [] });
+    case "resources/read":
+      if (params.uri !== CARD_URI) return fail(id, -32002, `Resource not found: ${String(params.uri)}`);
+      return ok(id, { contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: CARD_HTML, _meta: { ui: { prefersBorder: true } } }] });
+    case "prompts/list":
+      return ok(id, { prompts: [] });
     default:
       return fail(id, -32601, `Method not found: ${method}`);
   }

@@ -143,4 +143,17 @@ assert.equal(m.result.isError, true, "a Safe without Munio rules is an error, no
 globalThis.fetch = realFetch;
 pass("mcp v1: initialize, tools/list, munio_status and munio_check read rules and limits from the chain");
 
+// 5. The in-chat card (MCP Apps resource).
+const list = (await mcp({ jsonrpc: "2.0", id: 8, method: "tools/list" })).result.tools;
+assert.ok(list.every((t) => t._meta?.ui?.resourceUri === "ui://munio/card.html"), "both tools point to the card");
+const cardRes = (await mcp({ jsonrpc: "2.0", id: 9, method: "resources/read", params: { uri: "ui://munio/card.html" } })).result.contents[0];
+assert.equal(cardRes.mimeType, "text/html;profile=mcp-app");
+assert.match(cardRes.text, /^<!doctype html>/i);
+assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(cardRes.text), "the card never writes data as HTML");
+assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(cardRes.text), "the card loads nothing from outside");
+new Function(cardRes.text.match(/<script>([\s\S]*?)<\/script>/)[1]); // the card's script parses
+for (const face of ["renderSafe", "renderCheck", "ui/initialize", "ui/notifications/tool-result", "size-changed"]) assert.ok(cardRes.text.includes(face), `card has ${face}`);
+assert.equal((await mcp({ jsonrpc: "2.0", id: 10, method: "resources/read", params: { uri: "ui://other" } })).error.code, -32002);
+pass("card: MCP Apps resource, two faces (Safe, check), safe rendering, no outside loads, script parses");
+
 console.log("ALL PASS");
