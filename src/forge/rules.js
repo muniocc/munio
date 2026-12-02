@@ -11,7 +11,7 @@ export const ADDR = {
   fallbackHandler: "0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99", // CompatibilityFallbackHandler 1.4.1
   multiSendCallOnly: "0x9641d764fc13c8B624c04430C7356C1C7C8102e2", // MultiSendCallOnly 1.4.1
   moduleProxyFactory: "0x000000000000aDdB49795b0f9bA5BC298cDda236", // Zodiac ModuleProxyFactory
-  rolesMastercopy: "0x9646fDAD06d3e24444381f44362a3B0eB343D337", // Zodiac Roles v2
+  rolesMastercopy: "0xF2964CE6161ce0e75964Fe7927cE114cb0B283D5", // Zodiac Roles 2.1.1 (patched; 2.1.0 at 0x9646...D337 must not be used)
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", // Global Dollar (USDG), 6 decimals
 };
 const ZERO = "0x0000000000000000000000000000000000000000";

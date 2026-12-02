@@ -22,10 +22,11 @@ export const BRAND = {
 const EXPLORER = "https://robinhoodchain.blockscout.com/address/";
 
 // Audited contracts Munio builds on. Addresses checked on Robinhood Chain (chain id 4663) on 2 Dec 2026:
-// the deployed code is byte-for-byte the same as on Ethereum mainnet.
+// the deployed code is byte-for-byte the same as on Ethereum mainnet. Zodiac Roles is the patched 2.1.1:
+// Zodiac lists 2.1.0 (0x9646...D337) as vulnerable since 1 June 2026 (docs.zodiac.eco/developers/security).
 export const BUILT_ON = [
   { name: "Safe 1.4.1", href: `${EXPLORER}0x29fcB43b46531BcA003ddC8FCB67FFE91900C762` },
-  { name: "Zodiac Roles v2", href: `${EXPLORER}0x9646fDAD06d3e24444381f44362a3B0eB343D337` },
+  { name: "Zodiac Roles 2.1.1", href: `${EXPLORER}0xF2964CE6161ce0e75964Fe7927cE114cb0B283D5` },
   { name: "USDG", href: `${EXPLORER}0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` },
 ];
 

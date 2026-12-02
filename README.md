@@ -52,12 +52,12 @@ A Grok Bot can do real work now. To let it spend money, you hand it your card. M
 
 ## Built on audited contracts
 
-Checked on Robinhood Chain (chain id 4663) on 2 Dec 2026: the deployed code is byte-for-byte the same as on Ethereum mainnet. Munio writes no new contracts and holds no funds.
+Checked on Robinhood Chain (chain id 4663) on 2 Dec 2026: the deployed code is byte-for-byte the same as on Ethereum mainnet. Munio writes no new contracts and holds no funds. Munio uses Zodiac Roles 2.1.1 only: Zodiac lists 2.1.0 as vulnerable since 1 June 2026 ([Zodiac security](https://docs.zodiac.eco/developers/security)). That incident hit setups where a Safe is a role member; Munio's role members are plain keys.
 
 | Contract | Address on Robinhood Chain |
 |---|---|
 | Safe 1.4.1 (L2) | [`0x29fcB43b46531BcA003ddC8FCB67FFE91900C762`](https://robinhoodchain.blockscout.com/address/0x29fcB43b46531BcA003ddC8FCB67FFE91900C762) |
-| Zodiac Roles v2 | [`0x9646fDAD06d3e24444381f44362a3B0eB343D337`](https://robinhoodchain.blockscout.com/address/0x9646fDAD06d3e24444381f44362a3B0eB343D337) |
+| Zodiac Roles 2.1.1 (patched) | [`0xF2964CE6161ce0e75964Fe7927cE114cb0B283D5`](https://robinhoodchain.blockscout.com/address/0xF2964CE6161ce0e75964Fe7927cE114cb0B283D5) |
 | USDG | [`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`](https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168) |
 
 <p align="center"><img src="docs/assets/rules.jpg" alt="Rules your Bot can't break: an example rule set" width="100%"></p>
