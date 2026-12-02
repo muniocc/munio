@@ -34,6 +34,7 @@ export const SEL = {
   transfer: "a9059cbb", // transfer(address,uint256)
   approve: "095ea7b3", // approve(address,uint256)
   balanceOf: "70a08231", // balanceOf(address)
+  allowances: "5e7c9fe8", // allowances(bytes32) on Roles v2: (refill, maxRefill, period, balance, timestamp)
 };
 
 // Zodiac Roles v2 enums.

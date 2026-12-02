@@ -10,6 +10,7 @@ import {
   execByOwnerCall, transferData, approveData, botCall, transferConditions,
 } from "../src/forge/rules.js";
 import { checkPayment } from "../src/forge/check.js";
+import { TOPIC, decodeScopeFunction, policyFromConditions, decodeAllowance } from "../src/forge/chain.js";
 
 const RPC = process.env.RPC || "https://rpc.mainnet.chain.robinhood.com";
 const keccak = (s) => createHash("keccak-256").update(s).digest("hex");
@@ -112,9 +113,11 @@ const steps = [
 const nextDay = midnight + 86400 + 60;
 const day2 = [["Next day after 00:00 UTC: Bot pays $0.50 again", true, pay(SERVICE, 0.5), { to: SERVICE, x: 0.5 }]];
 const views = [SERVICE, BOT, SAFE].map((a) => ({ from: OWNER, to: ADDR.usdg, data: encodeCall(SEL.balanceOf, ["address"], [a]) }));
+const allowanceView = { from: OWNER, to: ROLES, data: "0x" + SEL.allowances + ALLOWANCE_DAILY.slice(2) };
+views.push(allowanceView); // read-only calls, not counted as scenarios
 
 r = await simulate([
-  { calls: steps.map((s) => s[2]) }, // block time: the node's own, just after the latest block
+  { calls: [...steps.map((s) => s[2]), allowanceView] }, // block time: the node's own, just after the latest block
   { blockOverrides: { time: "0x" + nextDay.toString(16) }, calls: [...day2.map((s) => s[2]), ...views] },
 ]);
 
@@ -144,7 +147,25 @@ for (const [list, results] of [[steps, r[0].calls], [day2, r[1].calls]]) {
   });
 }
 console.log(`${failures ? "----" : "PASS"}  the check agrees with the chain on ${agreed} Bot payments`);
-const [svc, pocket, safeBal] = r[1].calls.slice(day2.length).map((c) => Number(BigInt(c.returnData)) / 1e6);
+// The chain-reading layer the server uses (src/forge/chain.js) decodes what the contracts actually emitted and store.
+const installLogs = r[0].calls[steps.findIndex((s) => s[2] === install)].logs;
+const scope = installLogs.find((l) => l.topics[0] === TOPIC.scopeFunction);
+assert.ok(scope, "install emitted ScopeFunction");
+const decoded = decodeScopeFunction(scope.data);
+assert.equal(decoded.roleKey, ROLE_BOT);
+assert.equal(decoded.target.toLowerCase(), ADDR.usdg.toLowerCase());
+assert.equal(decoded.selector, SEL.transfer);
+const policyRead = policyFromConditions(decoded.conditions);
+assert.deepEqual(policyRead.payees.map((p) => p.toLowerCase()).sort(), [SERVICE, BOT].map((p) => p.toLowerCase()).sort(), "payees read back from the chain");
+assert.equal(policyRead.perPaymentMax, rules.perPaymentMax, "cap read back from the chain");
+assert.equal(policyRead.allowanceKey, ALLOWANCE_DAILY);
+const day1Allowance = decodeAllowance(r[0].calls[steps.length].returnData, BigInt(head.timestamp));
+assert.equal(day1Allowance.spent, usd(4.9), "spent today read back from the chain");
+assert.equal(day1Allowance.available, usd(0.1));
+const day2Allowance = decodeAllowance(r[1].calls[r[1].calls.length - 1].returnData, BigInt(nextDay));
+assert.equal(day2Allowance.spent, usd(0.5), "next day: refilled, then $0.50 spent");
+console.log("PASS  chain reader: payees, cap and allowance key from the ScopeFunction event; spent $4.90, then $0.50 the next day");
+const [svc, pocket, safeBal] = r[1].calls.slice(day2.length, day2.length + 3).map((c) => Number(BigInt(c.returnData)) / 1e6);
 console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket}, Safe $${safeBal} (started with $${Number(START) / 1e6})`);
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
 // One machine-readable line for anything that reports these numbers (scenario lines vs the check comparison).

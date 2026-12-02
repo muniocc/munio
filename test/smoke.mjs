@@ -5,6 +5,7 @@ import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { SEL, transferConditions, transferData } from "../src/forge/rules.js";
 import { checkPayment } from "../src/forge/check.js";
+import { TOPIC, policyFromConditions, decodeAllowance } from "../src/forge/chain.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -65,14 +66,19 @@ const SIGNATURES = {
   scopeTarget: "scopeTarget(bytes32,address)", scopeFunction: "scopeFunction(bytes32,address,bytes4,(uint8,uint8,uint8,bytes)[],uint8)",
   setAllowance: "setAllowance(bytes32,uint128,uint128,uint128,uint64,uint64)", assignRoles: "assignRoles(address,bytes32[],bool[])",
   execTransactionWithRole: "execTransactionWithRole(address,uint256,bytes,uint8,bytes32,bool)", transfer: "transfer(address,uint256)",
-  approve: "approve(address,uint256)", balanceOf: "balanceOf(address)",
+  approve: "approve(address,uint256)", balanceOf: "balanceOf(address)", allowances: "allowances(bytes32)",
 };
 for (const [name, sig] of Object.entries(SIGNATURES)) assert.equal(SEL[name], keccak(sig).slice(0, 8), `selector ${name}`);
+assert.equal(TOPIC.scopeFunction, "0x" + keccak("ScopeFunction(bytes32,address,bytes4,(uint8,uint8,uint8,bytes)[],uint8)"), "ScopeFunction topic");
+const back = policyFromConditions(transferConditions({ payees: ["0x000000000000000000000000000000000005e7c1"], perPaymentMax: 500000n }));
+assert.deepEqual([back.payees, back.perPaymentMax], [["0x000000000000000000000000000000000005e7c1"], 500000n], "one payee reads back");
+const later = decodeAllowance("0x" + [5000000n, 5000000n, 86400n, 100000n, 1000n].map((n) => n.toString(16).padStart(64, "0")).join(""), 1000n + 86400n + 5n);
+assert.equal(later.available, 5000000n, "allowance refills to the cap after a period");
 const tree = transferConditions({ payees: ["0x000000000000000000000000000000000005e7c1", "0x0000000000000000000000000000000000000b07"], perPaymentMax: 500000n });
 assert.deepEqual(tree.map((c) => [c.parent, c.paramType, c.operator]), [[0, 5, 5], [0, 0, 2], [0, 0, 1], [1, 1, 16], [1, 1, 16], [2, 1, 18], [2, 1, 28]], "breadth-first condition tree");
 assert.equal(BigInt(tree[5].compValue), 500001n, "per-payment cap is inclusive");
 assert.equal(transferData("0x000000000000000000000000000000000005e7c1", 1n), "0xa9059cbb" + "5e7c1".padStart(64, "0") + "1".padStart(64, "0"), "transfer calldata");
-pass("forge: 16 selectors, condition tree, calldata");
+pass("forge: 17 selectors, event topic, condition tree and its read-back, allowance refill, calldata");
 
 // 3. The check (offline). Same policy as the site: approved payees, $0.50 per payment, $5.00 per day.
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
