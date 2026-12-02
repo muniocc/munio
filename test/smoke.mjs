@@ -6,6 +6,9 @@ import { createHash } from "node:crypto";
 import { SEL, transferConditions, transferData } from "../src/forge/rules.js";
 import { checkPayment } from "../src/forge/check.js";
 import { TOPIC, policyFromConditions, decodeAllowance } from "../src/forge/chain.js";
+import { ADDR, ROLE_BOT } from "../src/forge/rules.js";
+import { encodeParams } from "../src/forge/abi.js";
+import { handleMcpPost, TOOLS } from "../src/mcp.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -66,7 +69,7 @@ const SIGNATURES = {
   scopeTarget: "scopeTarget(bytes32,address)", scopeFunction: "scopeFunction(bytes32,address,bytes4,(uint8,uint8,uint8,bytes)[],uint8)",
   setAllowance: "setAllowance(bytes32,uint128,uint128,uint128,uint64,uint64)", assignRoles: "assignRoles(address,bytes32[],bool[])",
   execTransactionWithRole: "execTransactionWithRole(address,uint256,bytes,uint8,bytes32,bool)", transfer: "transfer(address,uint256)",
-  approve: "approve(address,uint256)", balanceOf: "balanceOf(address)", allowances: "allowances(bytes32)",
+  approve: "approve(address,uint256)", balanceOf: "balanceOf(address)", allowances: "allowances(bytes32)", getModulesPaginated: "getModulesPaginated(address,uint256)", avatar: "avatar()",
 };
 for (const [name, sig] of Object.entries(SIGNATURES)) assert.equal(SEL[name], keccak(sig).slice(0, 8), `selector ${name}`);
 assert.equal(TOPIC.scopeFunction, "0x" + keccak("ScopeFunction(bytes32,address,bytes4,(uint8,uint8,uint8,bytes)[],uint8)"), "ScopeFunction topic");
@@ -78,7 +81,7 @@ const tree = transferConditions({ payees: ["0x0000000000000000000000000000000000
 assert.deepEqual(tree.map((c) => [c.parent, c.paramType, c.operator]), [[0, 5, 5], [0, 0, 2], [0, 0, 1], [1, 1, 16], [1, 1, 16], [2, 1, 18], [2, 1, 28]], "breadth-first condition tree");
 assert.equal(BigInt(tree[5].compValue), 500001n, "per-payment cap is inclusive");
 assert.equal(transferData("0x000000000000000000000000000000000005e7c1", 1n), "0xa9059cbb" + "5e7c1".padStart(64, "0") + "1".padStart(64, "0"), "transfer calldata");
-pass("forge: 17 selectors, event topic, condition tree and its read-back, allowance refill, calldata");
+pass("forge: 19 selectors, event topic, condition tree and its read-back, allowance refill, calldata");
 
 // 3. The check (offline). Same policy as the site: approved payees, $0.50 per payment, $5.00 per day.
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
@@ -93,5 +96,51 @@ assert.equal(checkPayment({ token: USDG, to: SERVICE, amount: 500000n }, policy,
 assert.equal(checkPayment({ token: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73", to: SERVICE, amount: 10000n }, policy).verdict, "block", "only USDG");
 assert.equal(checkPayment({ token: USDG, to: SERVICE, amount: 400000n, listedPrice: 10000n }, policy).verdict, "ask", "40x the listed price asks");
 pass("check: pass, ask above the line, ask past the day, block unknown payee, block other tokens, ask on price");
+
+// 4. MCP server v1 (not served yet), against a fake chain: no network.
+const SAFE = "0x0000000000000000000000000000000000005afe";
+const ROLES = "0x00000000000000000000000000000000000201e5";
+const BOTKEY = "0x0000000000000000000000000000000000000b07";
+const now = 1796256000n + 3600n; // one hour after a UTC midnight
+const w = (v) => BigInt(v).toString(16).padStart(64, "0");
+const conds = transferConditions({ payees: [SERVICE, BOTKEY], perPaymentMax: 500000n }).map((c) => [c.parent, c.paramType, c.operator, c.compValue]);
+const scopeData = encodeParams(["bytes32", "address", "bytes4", { array: { tuple: ["uint8", "uint8", "uint8", "bytes"] } }, "uint8"], [ROLE_BOT, USDG, "0x" + SEL.transfer, conds, 0]);
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  const { method, params } = JSON.parse(init.body);
+  const reply = (result) => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  const [call] = params;
+  if (method === "eth_getBlockByNumber") return reply({ timestamp: "0x" + now.toString(16) });
+  if (method === "eth_getCode") return reply(call.toLowerCase() === ROLES ? "0x363d3d373d3d3d363d73" + ADDR.rolesMastercopy.slice(2).toLowerCase() + "5af43d82803e903d91602b57fd5bf3" : "0x");
+  if (method === "eth_getLogs") return reply(call.address.toLowerCase() === ROLES ? [{ data: scopeData, topics: [TOPIC.scopeFunction] }] : []);
+  if (method === "eth_call") {
+    const sel = call.data.slice(2, 10);
+    if (sel === SEL.getModulesPaginated && call.to === SAFE) return reply(encodeParams([{ array: "address" }, "address"], [[ROLES], "0x0000000000000000000000000000000000000001"]));
+    if (sel === SEL.avatar && call.to === ROLES) return reply("0x" + w(SAFE));
+    if (sel === SEL.balanceOf && call.to === USDG) return reply("0x" + w(84600000n));
+    if (sel === SEL.allowances && call.to === ROLES) return reply("0x" + [5000000n, 5000000n, 86400n, 100000n, now - 3600n].map(w).join(""));
+  }
+  throw new Error(`fake chain has no answer for ${method}`);
+};
+const mcp = async (message) => (await handleMcpPost(new Request("https://munio.test/mcp", { method: "POST", body: JSON.stringify(message) }))).json();
+let m = await mcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
+assert.equal(m.result.protocolVersion, "2025-06-18");
+assert.deepEqual((await mcp({ jsonrpc: "2.0", id: 2, method: "tools/list" })).result.tools.map((t) => t.name), TOOLS.map((t) => t.name));
+m = await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "munio_status", arguments: { safe: SAFE } } });
+assert.deepEqual(
+  [m.result.structuredContent.balance_usd, m.result.structuredContent.per_payment_usd, m.result.structuredContent.daily_usd, m.result.structuredContent.spent_today_usd, m.result.structuredContent.payees.length],
+  [84.6, 0.5, 5, 4.9, 2],
+  "status read from the chain",
+);
+m = await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "munio_check", arguments: { safe: SAFE, to: SERVICE, amount_usd: 0.05 } } });
+assert.equal(m.result.structuredContent.verdict, "pass", "5 cents to an approved payee with $0.10 left");
+m = await mcp({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "munio_check", arguments: { safe: SAFE, to: SERVICE, amount_usd: 0.4 } } });
+assert.equal(m.result.structuredContent.verdict, "ask", "40 cents with $0.10 left asks the owner");
+m = await mcp({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "munio_check", arguments: { safe: SAFE, to: "0x0000000000000000000000000000000000009f3c", amount_usd: 0.01 } } });
+assert.equal(m.result.structuredContent.verdict, "block", "unknown payee");
+m = await mcp({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "munio_status", arguments: { safe: "0x0000000000000000000000000000000000000bad" } } });
+assert.equal(m.result.isError, true, "a Safe without Munio rules is an error, not a crash");
+globalThis.fetch = realFetch;
+pass("mcp v1: initialize, tools/list, munio_status and munio_check read rules and limits from the chain");
 
 console.log("ALL PASS");

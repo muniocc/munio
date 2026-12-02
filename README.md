@@ -98,6 +98,7 @@ No token before a working product: Munio opens to every Grok Bot and its token g
 
 ```
 src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed until launch)
+src/mcp.js            MCP server v1: read-only tools for now (munio_status, munio_check), not served until launch
 src/site/             pages, all product copy in one file, one stylesheet (CSS only, no scripts)
 public/               static files: painting, fonts and their licenses, favicon, link preview
 brand/                brand images and the HTML templates that render them

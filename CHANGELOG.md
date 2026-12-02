@@ -4,6 +4,7 @@ What shipped, newest first. Dates in UTC. The same log, with links, lives at [mu
 
 ## 2 Dec 2026
 
+- **MCP server v1, first two tools (not served yet).** `munio_status` and `munio_check` read a Safe's rules from the Roles module's ScopeFunction event and today's spend from its allowance, then run the check. No database: the chain is the record. `/mcp` stays closed until launch.
 - **The check.** Before a payment goes out through Munio: payee on the owner's list, within the per-payment cap, inside today's limit, only USDG, price near the service's listed price. Verdict: pass, ask the owner in the chat, or block. In the simulation it agrees with the chain on all 14 Bot payments: what it passes, the chain accepts; what it holds back, the chain refuses. `src/forge/check.js`.
 - **The rules, tested against the real contracts.** A simulated Safe with Munio's rule set on Robinhood Chain (`npm run simulate`, eth_simulateV1, no funds): payments to an approved address within $0.50 go through; an unknown payee, $0.60 in one payment, spending past $5.00 in a day, `approve()`, the Bot changing its rules, and the Bot posing as the owner are all refused by the contracts. Rule builders in `src/forge/`.
 - **Roadmap: product and token launch together.** Munio opens to every Grok Bot and its token goes live on the same day, never before the product works. The Open Vault is off the roadmap for now; the home page shows a Proof section instead, every claim with a link.

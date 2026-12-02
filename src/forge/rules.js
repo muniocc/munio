@@ -35,6 +35,8 @@ export const SEL = {
   approve: "095ea7b3", // approve(address,uint256)
   balanceOf: "70a08231", // balanceOf(address)
   allowances: "5e7c9fe8", // allowances(bytes32) on Roles v2: (refill, maxRefill, period, balance, timestamp)
+  getModulesPaginated: "cc2f8452", // getModulesPaginated(address,uint256) on the Safe
+  avatar: "5aef7de6", // avatar() on a Zodiac module
 };
 
 // Zodiac Roles v2 enums.
