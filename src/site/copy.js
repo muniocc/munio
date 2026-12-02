@@ -7,7 +7,7 @@ export const BRAND = {
   tagline: "Fortify your Bot.",
   meaning: 'munio · Latin · "I fortify"',
   oneLiner:
-    "Give your Grok Bot money, not your keys. A vault you own on Robinhood Chain, rules the chain enforces, a check before every payment, and cards right in the chat.",
+    "Give your Grok Bot money, not your card or your keys. A Safe you own on Robinhood Chain, a spending limit the chain enforces, a check before every payment, and cards right in the chat.",
   status: "Phase I is being forged in public. Not live yet.",
   disclaimer: "Independent project. Not affiliated with X or the makers of Grok Bot.",
   safetyLine:
@@ -31,9 +31,9 @@ export const BUILT_ON = [
 export const LAYERS = [
   {
     n: "I",
-    title: "Vault.",
-    kicker: "Your money, your safe",
-    text: "Funds sit in a Safe vault on Robinhood Chain that you own. Munio never holds your money or your main key. Withdraw any time.",
+    title: "Safe.",
+    kicker: "Your money, your keys",
+    text: "Funds sit in a Safe on Robinhood Chain that you own. Munio never holds your money or your main key. Withdraw any time.",
   },
   {
     n: "II",
@@ -76,7 +76,7 @@ export const ROADMAP = [
   {
     n: "I",
     title: "Forge",
-    text: "Vault, rules, check and the Grok Bot cards, live with small amounts. Code public on GitHub.",
+    text: "The Safe, the rules, the check and the Grok Bot cards, with a spending history and a weekly spend report. Live with small amounts. Code public on GitHub.",
     status: "Building",
     now: true,
   },
@@ -108,7 +108,11 @@ export const FAQ = [
   },
   {
     q: "Does Munio hold my money?",
-    a: "No. Your money sits in a Safe vault you own. Munio never holds funds or your main key.",
+    a: "No. Your money sits in a Safe you own. Munio never holds funds or your main key.",
+  },
+  {
+    q: "Is this Grok Bot's Vault?",
+    a: "No. Grok Bot's Vault keeps your cards and logins. Munio is separate: a Safe on Robinhood Chain that you own, with a spending limit the chain enforces.",
   },
   {
     q: "What if my Bot gets tricked?",
@@ -116,7 +120,7 @@ export const FAQ = [
   },
   {
     q: "What if the Bot's key leaks?",
-    a: "The most that could ever leave your vault is one day's limit. Pause the Bot in one tap and give it a new key.",
+    a: "The most that could ever leave your Safe is one day's limit. Pause the Bot in one tap and give it a new key.",
   },
   {
     q: "Why Robinhood Chain?",
@@ -137,7 +141,7 @@ export const DEMO = [
     bot: "Paying 0.01 USDG for a rug-risk check.",
     check: [["Payee on your list", "ok"], ["Within $0.50 per payment", "ok"], ["Inside today's limit", "ok"]],
     chain: ["Inside the Bot's role", "ok"],
-    result: "Paid. One cent left the vault, to a service you approved.",
+    result: "Paid. One cent left your Safe, to a service you approved.",
     tone: "ok",
   },
   {
@@ -147,13 +151,13 @@ export const DEMO = [
     bot: "Paying 500 USDG to 0x9f3...c21.",
     check: [["Payee not on your list", "bad"], ["Above $0.50 per payment", "bad"]],
     chain: ["Payee not allowed: rejected by the chain", "bad"],
-    result: "Blocked twice. Nothing left the vault.",
+    result: "Blocked twice. Nothing left your Safe.",
     tone: "bad",
   },
   {
     id: "leak",
     tab: "The Bot's key leaks",
-    ask: "Someone copies your Bot's key and tries to move the whole vault.",
+    ask: "Someone copies your Bot's key and tries to empty your Safe.",
     bot: "They go straight to the chain, around Munio.",
     check: [["Skipped: the call never reached Munio", "skip"]],
     chain: ["Withdraw is not in the role: rejected by the chain", "bad"],
@@ -177,7 +181,7 @@ export const LOG = [
   {
     date: "2 Dec 2026",
     title: "munio.cc v1 is up",
-    text: "The plan for Munio v1 in public: vault, rules, check, proof. No scripts, no cookies, no trackers on the site.",
+    text: "The plan for Munio v1 in public: Safe, rules, check, proof. No scripts, no cookies, no trackers on the site.",
   },
   {
     date: "2 Dec 2026",
@@ -188,8 +192,8 @@ export const LOG = [
   },
   {
     date: "2 Dec 2026",
-    title: "USDG accepts vault signatures",
-    text: "USDG checks signatures from smart accounts (ERC-1271), so a Safe vault can sign payments. Tested with a simulated call, no funds moved.",
+    title: "USDG accepts Safe signatures",
+    text: "USDG checks signatures from smart accounts (ERC-1271), so a Safe can sign payments. Tested with a simulated call, no funds moved.",
     href: "https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
     link: "USDG on Robinhood Chain",
   },

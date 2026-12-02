@@ -1,4 +1,7 @@
 // Project name: Munio. Never put "Grok" or "Bot" in the public name.
+
+// The public /mcp endpoint stays closed until v1 is live: the site says nothing asks for money or keys yet.
+export const LIVE = false;
 export const SERVER = { name: "munio", title: "Munio", version: "0.1.0" };
 
 // Account rail: Raeto (raeto.cc). The Bot's key is an agent key whose daily limit

@@ -61,7 +61,7 @@ const MARQUEE = [
   "Pause in one tap",
   "Rules on-chain",
   "No self-approval",
-  "Your vault, your keys",
+  "Your Safe, your keys",
 ];
 function marquee() {
   const items = MARQUEE.map((m) => `<span>${esc(m)}</span>`).join("");
@@ -154,7 +154,7 @@ ${embers()}
 <div>
 <div class="chip mono in" style="--at:.1s"><i></i>For Grok Bot owners · Robinhood Chain</div>
 <h1 class="in" style="--at:.25s">Fortify<br>your <mark>Bot</mark></h1>
-<p class="lead in" style="--at:.45s">Give your Grok Bot <b>money, not your keys.</b> A vault you own on Robinhood Chain, rules the chain enforces, a check before every payment, and cards right in the chat.</p>
+<p class="lead in" style="--at:.45s">Give your Grok Bot <b>money, not your card or your keys.</b> A Safe you own on Robinhood Chain, a spending limit the chain enforces, a check before every payment, and cards right in the chat.</p>
 <div class="cta in" style="--at:.6s"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="#how">How it works</a></div>
 <p class="status mono in" style="--at:.75s"><i class="live"></i>${esc(BRAND.status)}</p>
 </div>
@@ -163,11 +163,11 @@ ${coin3d(104)}
 <div class="panel in" style="--at:.2s" aria-label="Example of the Munio cards inside a Grok Bot chat">
 <div class="ph mono"><b>Grok Bot</b><span>&middot; Example</span></div>
 <div class="msg in" style="--at:.7s">Before you buy anything, check every token that launched today.</div>
-<div class="say in" style="--at:1.3s">Checked 14 tokens, paid <code>$0.14</code> from my vault. Skipping 3 that look unsafe.</div>
+<div class="say in" style="--at:1.3s">Checked 14 tokens, paid <code>$0.14</code> from my Munio Safe. Skipping 3 that look unsafe.</div>
 <div class="card in" style="--at:1.8s"><div class="ct mono"><span>Munio check · payment</span><span class="ok pop" style="--at:3.1s">● Approved</span></div>
 <ul class="checks"><li class="in" style="--at:2.05s">Payee on your list<span class="pop" style="--at:2.25s">✓</span></li><li class="in" style="--at:2.3s">Within $0.50 per payment<span class="pop" style="--at:2.5s">✓</span></li><li class="in" style="--at:2.55s">Price matches market<span class="pop" style="--at:2.75s">✓</span></li><li class="in" style="--at:2.8s">Inside today's limit<span class="pop" style="--at:3s">✓</span></li></ul></div>
-<div class="card in" style="--at:3.3s"><div class="ct mono"><span>Munio vault</span><span class="ok">● Rules locked</span></div>
-<div class="amt">$48.27<small>in the vault</small></div>
+<div class="card in" style="--at:3.3s"><div class="ct mono"><span>Munio Safe</span><span class="ok">● Rules locked</span></div>
+<div class="amt">$48.27<small>in your Safe</small></div>
 <div class="bar"><i style="--at:3.6s"></i></div>
 <div class="row"><span>Today $3.10</span><span>Daily limit $5.00</span></div></div>
 </div>
@@ -195,7 +195,7 @@ ${demoBlock()}
 <div>
 <div class="eyebrow mono">Rules your Bot can't break ${shareLink("Rules your Grok Bot can't break: set once, enforced by the chain. Fortify your Bot.", "/#rules")}</div>
 <h2>Set it once. <em>The chain holds the line.</em></h2>
-<p class="sub">If Munio went offline tomorrow, the rules would still hold. If someone tricked your Bot, the rules would still hold. If your Bot's key leaked, the most that could ever leave your vault is one day's limit.</p>
+<p class="sub">If Munio went offline tomorrow, the rules would still hold. If someone tricked your Bot, the rules would still hold. If your Bot's key leaked, the most that could ever leave your Safe is one day's limit.</p>
 <div class="links2">${built}</div>
 </div>
 <div class="rules">${rules}<div class="cap mono">Example rule set</div></div>
@@ -255,9 +255,8 @@ function start(origin) {
     origin,
     inner: `<p class="mono">Phase I · Forge</p>
 <h1>Not live yet</h1>
-<p>Munio is being forged in public: the vault, the rules, the check and the cards inside Grok Bot. Nothing here asks you for money or keys today.</p>
-<p>Each step is posted on X with links you can check. Follow <a href="${esc(BRAND.x)}">${esc(BRAND.xHandle)}</a> to know the day setup opens.</p>
-<p>${esc(BRAND.safetyLine)}</p>`,
+<p>Munio is being forged in public: the Safe, the rules, the check and the cards inside Grok Bot. Nothing here asks you for money or keys today.</p>
+<p>Each step is posted on X with links you can check. Follow <a href="${esc(BRAND.x)}">${esc(BRAND.xHandle)}</a> to know the day setup opens.</p>`,
   });
 }
 
@@ -269,16 +268,16 @@ function safety(origin) {
     origin,
     inner: `<p class="mono">Safety</p>
 <h1>How Munio stays safe</h1>
-<p>Bots that spend money should not hold your card or your keys. Munio gives your Bot a vault with hard limits and keeps nothing of yours.</p>
-<h2>Your vault, your keys</h2>
-<p>Your money sits in a Safe vault on Robinhood Chain that you own. You hold the main key. Munio never holds your funds or your main key, and you can withdraw at any time.</p>
+<p>Bots that spend money should not hold your card or your keys. Munio gives your Bot a Safe you own, with hard limits, and keeps nothing of yours.</p>
+<h2>Your Safe, your keys</h2>
+<p>Your money sits in a Safe on Robinhood Chain that you own. It is not Grok Bot's Vault, which keeps your cards and logins. You hold the main key. Munio never holds your funds or your main key, and you can withdraw at any time.</p>
 <h2>Rules on-chain</h2>
 <p>Your Bot gets a limited key. The rules for that key (who it may pay, how much per payment, how much per day) are set with Zodiac Roles and enforced by the chain. They hold even if Munio is offline or your Bot is tricked. Only you can change them.</p>
 <h2>A check before payments</h2>
 <p>Payments that go through Munio are checked first: payee, token and price. Anything outside your rules is blocked, and anything above your line asks you in the chat. The check runs on Munio's server, so it only sees payments made through Munio. The on-chain rules apply to every payment.</p>
 <h2>What can still go wrong</h2>
 <ul>
-<li>Some services take payment by signature, not by a plain transfer. Those payments come from a small spending pocket that the vault refills, up to your daily limit. If your Bot's key leaked, what is in the pocket could be lost.</li>
+<li>Some services take payment by signature, not by a plain transfer. Those payments come from a small spending pocket that your Safe refills, up to your daily limit. If your Bot's key leaked, what is in the pocket could be lost.</li>
 <li>Rules set wrong can let money go where you did not mean. Start small and read your rules back in the chat.</li>
 <li>Safe and Zodiac Roles are audited and widely used, but no code is risk-free.</li>
 <li>Fake copies of Munio may appear. ${esc(BRAND.safetyLine)}</li>
@@ -310,7 +309,7 @@ function terms(origin) {
     inner: `<p class="mono">Terms</p>
 <h1>Terms</h1>
 <p>Munio is provided as is, without warranties. Use it at your own risk and with small amounts.</p>
-<p>Nothing here is financial advice. Munio does not hold your funds; your vault and the services your Bot pays for run under their own rules.</p>
+<p>Nothing here is financial advice. Munio does not hold your funds; your Safe and the services your Bot pays for run under their own rules.</p>
 <p>${esc(BRAND.disclaimer)}</p>`,
   });
 }
@@ -385,7 +384,13 @@ export function sitePage(url, method) {
   if (path === "/llms.txt")
     return new Response(llmsTxt(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (path === "/robots.txt")
-    return new Response("User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (path === "/sitemap.xml") {
+    const urls = Object.keys(PAGES).map((p) => `<url><loc>${SITE}${p === "/" ? "/" : p}</loc></url>`).join("");
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, {
+      headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+    });
+  }
   if (path === "/.well-known/security.txt")
     return new Response(`Contact: mailto:${BRAND.email}\nPreferred-Languages: en\n`, {
       headers: { "Content-Type": "text/plain; charset=utf-8" },

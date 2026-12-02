@@ -1,6 +1,7 @@
 // Protocol test with a fake Raeto. No network, no real keys, nothing leaves this machine.
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
+import { handleMcpPost } from "../src/mcp.js";
 import { UI_URI, UI_MIME } from "../src/config.js";
 import { readFileSync, statSync } from "node:fs";
 
@@ -31,7 +32,8 @@ let n = 0;
 async function rpc(message, key, raw) {
   const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
   if (key) headers.Authorization = `Bearer ${key}`;
-  const res = await worker.fetch(
+  // The MCP module is tested directly; the public /mcp route stays closed until v1 is live (checked below).
+  const res = await handleMcpPost(
     new Request("https://munio.test/mcp", { method: "POST", headers, body: raw ?? JSON.stringify(message) }),
   );
   const text = await res.text();
@@ -151,8 +153,9 @@ assert.deepEqual(r.body, [{ jsonrpc: "2.0", id: 900, result: {} }]);
 pass("unknown tool, unknown method, parse error, batch");
 
 // 6. Other routes
-let res = await worker.fetch(new Request("https://munio.test/mcp"));
-assert.equal(res.status, 405);
+let res = await worker.fetch(new Request("https://munio.test/mcp", { method: "POST", body: "{}" }));
+assert.equal(res.status, 503, "/mcp is closed until v1 is live");
+assert.equal((await res.json()).error, "not_live");
 res = await worker.fetch(new Request("https://munio.test/health"));
 assert.equal((await res.json()).ok, true);
 res = await worker.fetch(new Request("https://munio.test/"));
@@ -160,6 +163,8 @@ let page = await res.text();
 assert.equal(res.status, 200);
 assert.match(page, /Fortify<br>your <mark>Bot<\/mark>/);
 assert.match(page, /Not live yet/, "the home page says the product is not live yet");
+assert.match(page, /Is this Grok Bot&#39;s Vault\?/, "the FAQ says Munio is not Grok Bot's Vault");
+assert.ok(!/ vault you own|your vault|the vault refills/i.test(page), "the owner's money lives in a Safe, not a 'vault' (Grok Bot uses Vault for cards)");
 const csp = res.headers.get("content-security-policy");
 assert.ok(csp.includes("default-src 'none'") && csp.includes("font-src 'self'") && csp.includes("img-src 'self' data:"), "home must send a strict CSP");
 assert.ok(!/<script/i.test(page), "site pages carry no scripts");
@@ -169,7 +174,7 @@ assert.ok(
   !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com)[a-z0-9.-]+\//i.test(page),
   "no outside resources; links only to x.com and the chain explorer",
 );
-for (const path of ["/start", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/.well-known/security.txt"]) {
+for (const path of ["/start", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/security.txt"]) {
   res = await worker.fetch(new Request(`https://munio.test${path}`));
   assert.equal(res.status, 200, path);
 }
