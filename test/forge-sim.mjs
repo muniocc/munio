@@ -11,6 +11,7 @@ import {
 } from "../src/forge/rules.js";
 import { checkPayment } from "../src/forge/check.js";
 import { TOPIC, decodeScopeFunction, policyFromConditions, decodeAllowance } from "../src/forge/chain.js";
+import { planSetup } from "../src/sign.js";
 
 const RPC = process.env.RPC || "https://rpc.mainnet.chain.robinhood.com";
 const keccak = (s) => createHash("keccak-256").update(s).digest("hex");
@@ -44,11 +45,21 @@ function reason(hex) {
   return name;
 }
 
-async function rpc(method, params) {
-  const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-  const j = await r.json();
-  if (j.error) throw new Error(`${method}: ${JSON.stringify(j.error)}`);
-  return j.result;
+// The public node sometimes answers "upstream connect error" or "failed to call backend endpoint": retry those, up to 3 tries.
+async function rpc(method, params, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const text = await r.text();
+      let j;
+      try { j = JSON.parse(text); } catch { throw Object.assign(new Error(`${method}: node said ${text.slice(0, 60)}`), { transient: true }); }
+      if (j.error) throw Object.assign(new Error(`${method}: ${JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate/i.test(JSON.stringify(j.error)) });
+      return j.result;
+    } catch (e) {
+      if (!e.transient || i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * i));
+    }
+  }
 }
 const simulate = (blocks) => rpc("eth_simulateV1", [{ blockStateCalls: blocks, validation: false }, "latest"]);
 const asAddr = (hex) => "0x" + hex.slice(-40);
@@ -168,6 +179,11 @@ console.log("PASS  chain reader: payees, cap and allowance key from the ScopeFun
 const [svc, pocket, safeBal] = r[1].calls.slice(day2.length, day2.length + 3).map((c) => Number(BigInt(c.returnData)) / 1e6);
 console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket}, Safe $${safeBal} (started with $${Number(START) / 1e6})`);
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
+// The signing page's setup plan, built and simulated by the server code against the live chain.
+const setupPlan = await planSetup({ owner: OWNER, bot: BOT, payees: [SERVICE], perPaymentUsd: 0.5, dailyUsd: 5, saltNonce: SALT + 1n });
+assert.equal(setupPlan.steps.length, 3);
+console.log(`PASS  sign page: the 3-step setup for a new Safe ${setupPlan.safe} simulates cleanly on chain before anyone signs`);
+
 // One machine-readable line for anything that reports these numbers (scenario lines vs the check comparison).
 const scenarioFailures = rows.filter(([[, expect], call]) => {
   const ok = call.status === "0x1";

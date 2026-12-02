@@ -9,6 +9,8 @@ import { TOPIC, policyFromConditions, decodeAllowance } from "../src/forge/chain
 import { ADDR, ROLE_BOT } from "../src/forge/rules.js";
 import { encodeParams } from "../src/forge/abi.js";
 import { handleMcpPost, TOOLS } from "../src/mcp.js";
+import { signRoute, planPause, planApprove, SIGN_CSP } from "../src/sign.js";
+import { createSafeCall } from "../src/forge/rules.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -155,5 +157,41 @@ new Function(cardRes.text.match(/<script>([\s\S]*?)<\/script>/)[1]); // the card
 for (const face of ["renderSafe", "renderCheck", "ui/initialize", "ui/notifications/tool-result", "size-changed"]) assert.ok(cardRes.text.includes(face), `card has ${face}`);
 assert.equal((await mcp({ jsonrpc: "2.0", id: 10, method: "resources/read", params: { uri: "ui://other" } })).error.code, -32002);
 pass("card: MCP Apps resource, two faces (Safe, check), safe rendering, no outside loads, script parses");
+
+// 6. The signing page: closed until launch; when open, it only hands prepared transactions to the owner's wallet.
+assert.equal((await worker.fetch(new Request("https://munio.test/sign?kind=setup"))).status, 404, "/sign is closed until launch");
+const signJs = readFileSync(new URL("../public/assets/sign.js", import.meta.url), "utf8");
+assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|fetch\(|XMLHttpRequest/.test(signJs), "sign.js writes text only and calls no server");
+new Function(signJs); // parses
+const OWNER = "0x00000000000000000000000000000000000a11ce";
+const PREDICTED_SAFE = "0x0000000000000000000000000000000000005afe";
+const PREDICTED_ROLES = "0x00000000000000000000000000000000000201e5";
+globalThis.fetch = async (url, init) => {
+  const { method, params } = JSON.parse(init.body);
+  const reply = (result) => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  if (method === "eth_getBlockByNumber") return reply({ timestamp: "0x" + now.toString(16) });
+  if (method === "eth_simulateV1") {
+    const n = params[0].blockStateCalls[0].calls.length;
+    const calls = [{ status: "0x1", returnData: "0x" + w(PREDICTED_SAFE) }, { status: "0x1", returnData: "0x" + w(PREDICTED_ROLES) }, { status: "0x1", returnData: "0x" }].slice(0, n);
+    return reply([{ calls }]);
+  }
+  throw new Error(`fake chain has no answer for ${method}`);
+};
+const signed = await signRoute(new URL(`https://munio.test/sign?kind=setup&owner=${OWNER}&bot=${BOTKEY}&payees=${SERVICE}&per=0.5&day=5&salt=7`));
+globalThis.fetch = realFetch;
+assert.equal(signed.status, 200);
+assert.equal(signed.headers.get("content-security-policy"), SIGN_CSP);
+assert.ok(SIGN_CSP.includes("script-src 'self'") && SIGN_CSP.includes("connect-src 'none'"), "only our own script, and it calls no server");
+const signHtml = await signed.text();
+const planJson = JSON.parse(signHtml.match(/<script id="plan" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+assert.equal(planJson.steps.length, 3, "create Safe, add Roles, install rules");
+assert.equal(planJson.steps[0].data, createSafeCall(OWNER, 7n).data, "step 1 is exactly the Safe deployment");
+assert.equal(planJson.steps[2].to.toLowerCase(), PREDICTED_SAFE, "step 3 goes to the owner's own Safe");
+assert.ok(signHtml.includes('<script src="/assets/sign.js" defer></script>') && (signHtml.match(/<script/g) || []).length === 2, "one data block and our own script, nothing else");
+const pause = planPause({ owner: OWNER, safe: PREDICTED_SAFE, roles: PREDICTED_ROLES, bot: BOTKEY });
+assert.equal(pause.steps[0].to, PREDICTED_SAFE);
+const approve = planApprove({ owner: OWNER, safe: PREDICTED_SAFE, to: SERVICE, amountUsd: 3 });
+assert.ok(approve.steps[0].data.includes(SEL.transfer) && approve.summary[0].includes("$3.00"));
+pass("sign: closed until launch, own script only, setup plan simulated first, pause and approve go through the owner's Safe");
 
 console.log("ALL PASS");

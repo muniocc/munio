@@ -4,6 +4,7 @@ What shipped, newest first. Dates in UTC. The same log, with links, lives at [mu
 
 ## 2 Dec 2026
 
+- **The signing page (closed until launch).** Where the owner, in their own wallet, creates the Safe, installs the rules, approves a payment above the line, or pauses the Bot. The server prepares each transaction and simulates the whole setup on chain first; a small script from munio.cc only hands each one to the wallet after a click. Its policy allows our own script and nothing else, and it calls no server. `/sign` answers 404 until launch, so every public page stays script-free until then.
 - **The in-chat card.** One MCP Apps card with two faces: the Safe (balance, today's spend against the limit, cap per payment, approved payees) and the check verdict (pass, ask you, block, with each line). No outside loads; every value is written as text. `src/card.js`.
 - **MCP server v1, first two tools (not served yet).** `munio_status` and `munio_check` read a Safe's rules from the Roles module's ScopeFunction event and today's spend from its allowance, then run the check. No database: the chain is the record. `/mcp` stays closed until launch.
 - **The check.** Before a payment goes out through Munio: payee on the owner's list, within the per-payment cap, inside today's limit, only USDG, price near the service's listed price. Verdict: pass, ask the owner in the chat, or block. In the simulation it agrees with the chain on all 14 Bot payments: what it passes, the chain accepts; what it holds back, the chain refuses. `src/forge/check.js`.

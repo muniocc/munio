@@ -1,5 +1,6 @@
-import { SERVER } from "./config.js";
+import { SERVER, SIGN_OPEN } from "./config.js";
 import { sitePage, notFoundPage } from "./site/pages.js";
+import { signRoute } from "./sign.js";
 
 export default {
   async fetch(request) {
@@ -10,6 +11,14 @@ export default {
         { error: "not_live", message: "Munio is not live yet. Follow https://x.com/muniocc for the day it opens." },
         { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "86400" } },
       );
+    }
+    if (url.pathname === "/sign") {
+      if (!SIGN_OPEN) return notFoundPage(url);
+      try {
+        return await signRoute(url);
+      } catch {
+        return new Response("Could not prepare this page right now. Try again in a minute.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      }
     }
     if (url.pathname === "/health") {
       return Response.json({ ok: true, name: SERVER.name, version: SERVER.version });
