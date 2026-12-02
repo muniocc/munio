@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cinzel;src:url(__CINZEL__) format("woff2");font-weight:400 700}
+@font-face{font-family:Tight;src:url(__TIGHT__) format("woff2");font-weight:400 800}
+@font-face{font-family:Plex;src:url(__PLEX__) format("woff2");font-weight:500}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden}
+body{width:1080px;height:1350px;position:relative;background:#0E0C0A;color:#F6F1E7;font-family:Tight;
+  background-image:radial-gradient(900px 600px at 100% 0%,rgba(255,91,31,.16),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(255,91,31,.07),transparent 60%)}
+.wrap{position:absolute;inset:64px 72px 56px 72px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;font:600 22px Cinzel;letter-spacing:.34em}
+.coin{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD9B5,#FF8A3D 30%,#E0430E 68%,#7E1E05);
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),inset 0 3px 4px rgba(255,255,255,.45),0 6px 24px rgba(255,91,31,.35);
+  display:grid;place-items:center;font:700 20px Cinzel;color:#2A0D02;padding-top:2px;letter-spacing:0}
+.mono{font:500 20px Plex,monospace;letter-spacing:.18em;text-transform:uppercase;color:#B9AE9C}
+h1{font:600 62px/1.02 Cinzel;margin:24px 0 6px;letter-spacing:.01em}
+.sub{font:400 30px/1.3 Tight;color:#D9D0C0;margin:0 0 10px}
+.sec{border-top:1px solid rgba(246,241,231,.14);padding:12px 0 13px}
+.lab{margin-bottom:12px}
+.pay{display:flex;align-items:flex-end;gap:26px}
+.big{font:800 88px/0.9 Tight;letter-spacing:-.03em}
+.big.em{background:linear-gradient(180deg,#FF8A3D,#EE4A12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plus{font:700 64px/1 Tight;color:#B9AE9C;padding-bottom:10px}
+.cap{font:500 24px/1.25 Tight;color:#B9AE9C;margin-top:7px}
+.note{font:500 28px/1.3 Tight;color:#E9E1D3;margin-top:9px}
+.note b{color:#F6F1E7;font-weight:700}
+.note.s{font:500 23px/1.3 Tight;color:#B9AE9C;margin-top:6px}
+.bar{display:flex;height:58px;border-radius:12px;overflow:hidden;margin-top:4px}
+.seg{display:flex;align-items:center;padding:0 20px;font:700 28px Tight;color:#1A0802;white-space:nowrap}
+.seg.c{background:linear-gradient(180deg,#FF8A3D,#EE4A12)}
+.seg.p{background:#E9E1D3;color:#17130F}
+.rows{display:grid;grid-template-columns:70px 1fr 110px;row-gap:8px;align-items:center;margin-top:0}
+.rows .t{font:500 24px/1 Plex,monospace;color:#B9AE9C}
+.rows .v{font:700 30px/1.05 Tight;text-align:right}
+.track{height:24px;border-radius:7px;background:rgba(246,241,231,.07);position:relative;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#EE4A12,#FF8A3D)}
+.fill.n{background:#E9E1D3}
+.check{margin-top:14px;border-left:5px solid #FF5B1F;background:rgba(255,91,31,.10);border-radius:0 14px 14px 0;padding:14px 24px}
+.check .h{font:700 32px/1.22 Tight}
+.check .h span{color:#FF8A3D}
+.foot{display:flex;justify-content:space-between;margin-top:12px}
+.foot .mono{font-size:18px}
+</style></head>
+<body><div class="wrap">
+  <div class="top"><div class="logo"><div class="coin">M</div>MUNIO</div><div class="mono">Pons v3 · fees</div></div>
+  <h1>Pons v3 in one picture</h1>
+  <div class="sub">What a trade costs you, and who gets it.</div>
+
+  <div class="sec">
+    <div class="mono lab">Every buy and every sell pays</div>
+    <div class="pay">
+      <div><div class="big">1%</div><div class="cap">hook fee</div></div>
+      <div class="plus">+</div>
+      <div><div class="big em">0–19%</div><div class="cap">creator tax, set per launch</div></div>
+    </div>
+    <div class="note">Capped at <b>20% together.</b> No LP fees: the pool itself charges 0.</div>
+  </div>
+
+  <div class="sec">
+    <div class="mono lab">Who gets the 1%</div>
+    <div class="bar"><div class="seg c" style="width:70%">Creator 70%</div><div class="seg p" style="width:30%">Pons 30%</div></div>
+    <div class="note">The creator tax goes <b>100% to the creator.</b> Fees are paid in the pair's quote asset, like ETH.</div>
+    <div class="note s">If buyback is on: Pons 40.5%, creator 35%, and 24.5% buys the token back, vested to the creator.</div>
+  </div>
+
+  <div class="sec">
+    <div class="mono lab">First 3 seconds of a launch</div>
+    <div class="rows">
+      <div class="t">0s</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">99%</div>
+      <div class="t">1s</div><div class="track"><div class="fill" style="width:7.25%"></div></div><div class="v">7.18%</div>
+      <div class="t">2s</div><div class="track"><div class="fill" style="width:1.6%"></div></div><div class="v">1.19%</div>
+      <div class="t">3s+</div><div class="track"><div class="fill n" style="width:1.3%"></div></div><div class="v">1%</div>
+    </div>
+    <div class="note">Share of a buy taken, with creator tax at 0. <b>Sells never pay it.</b></div>
+  </div>
+
+  <div class="sec">
+    <div class="mono lab">The pool</div>
+    <div class="note" style="margin-top:0">All supply starts in one Uniswap v4 position, <b>locked forever.</b> Nobody can pull it, Pons included. The opening price is a floor for sales.</div>
+  </div>
+
+  <div class="check">
+    <div class="h">Before you buy, <span>check</span> the creator tax and the creator's first buy. That buy pays no fee and no tax.</div>
+  </div>
+  <div class="foot"><div class="mono">Source: docs.ponsfamily.com/v3 · fees, snipe tax, pool</div><div class="mono">munio.cc</div></div>
+</div></body></html>
