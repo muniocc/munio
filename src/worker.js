@@ -1,20 +1,15 @@
-import { SERVER, LIVE } from "./config.js";
-import { handleMcpPost } from "./mcp.js";
+import { SERVER } from "./config.js";
 import { sitePage, notFoundPage } from "./site/pages.js";
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === "/mcp") {
-      if (!LIVE) {
-        return Response.json(
-          { error: "not_live", message: "Munio is not live yet. Follow https://x.com/muniocc for the day it opens." },
-          { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "86400" } },
-        );
-      }
-      if (request.method === "POST") return handleMcpPost(request);
-      // Stateless server: no server-to-client stream and no sessions to delete.
-      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
+      // Closed until launch: nothing on munio.cc asks for money or keys yet.
+      return Response.json(
+        { error: "not_live", message: "Munio is not live yet. Follow https://x.com/muniocc for the day it opens." },
+        { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "86400" } },
+      );
     }
     if (url.pathname === "/health") {
       return Response.json({ ok: true, name: SERVER.name, version: SERVER.version });

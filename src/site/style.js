@@ -172,7 +172,7 @@ h1 mark{background-repeat:no-repeat;background-size:100% 100%;animation:mark .9s
 .track span{display:inline-flex;align-items:center;gap:14px;white-space:nowrap}
 .track span:before{content:"";width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD2A8,#FF8A3D 40%,#E0430E)}
 .marquee:hover .track{animation-play-state:paused}
-/* open vault dial */
+/* proof dial */
 .vgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
 .dial{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:0 auto}
 .ring{position:absolute;border-radius:50%}

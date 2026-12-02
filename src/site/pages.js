@@ -17,7 +17,7 @@ export const SECURITY_HEADERS = {
 
 const NAV = [
   ["/#how", "How it works"],
-  ["/#vault", "Open Vault"],
+  ["/#proof", "Proof"],
   ["/#road", "Roadmap"],
   ["/log", "Log"],
   ["/safety", "Safety"],
@@ -201,17 +201,17 @@ ${demoBlock()}
 <div class="rules">${rules}<div class="cap mono">Example rule set</div></div>
 </div></section>
 
-<section class="dark" id="vault"><div class="w"><div class="vgrid"><div>
-<div class="eyebrow mono">The Open Vault · Phase II ${shareLink("A small vault with a public Bot key. Money nobody can take. Fortify your Bot.", "/#vault")}</div>
-<h2>A key anyone can use.<br><em>Money nobody can take.</em></h2>
-<p class="sub">A small vault with a few dollars and a public Bot key. Its rules only let money move between Munio's own vaults, a little each day. When it opens, every number here will be read straight from the chain.</p>
+<section class="dark" id="proof"><div class="w"><div class="vgrid"><div>
+<div class="eyebrow mono">Proof ${shareLink("Every claim, a link. Open code, audited contracts, a ship log. Fortify your Bot.", "/#proof")}</div>
+<h2>Don't trust us.<br><em>Check.</em></h2>
+<p class="sub">Every claim on this site comes with a link you can open yourself: the code, the contracts on the chain, and what shipped each day.</p>
 </div>
 <div class="dial" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="dialcoin">${coin3d(116)}</div></div>
 </div>
 <div class="vaultbox">
-<div><b>A few dollars</b><p>Small on purpose. It proves the rules, not our budget.</p></div>
-<div><b>Public key</b><p>Published the day Phase II opens. Anyone can try it.</p></div>
-<div><b class="e">$0 taken</b><p>The only number that matters. Check it on-chain.</p></div>
+<div><b><a href="${esc(BRAND.github)}">Open code</a></b><p>Everything that runs munio.cc is on GitHub, under the MIT license.</p></div>
+<div><b><a href="/#how">Audited contracts</a></b><p>Safe and Zodiac Roles on Robinhood Chain, the same code as on Ethereum. Munio writes no new contracts.</p></div>
+<div><b><a href="/log">Ship log</a></b><p>What shipped, day by day, each step with a link.</p></div>
 </div>
 </div></section>
 
@@ -223,7 +223,7 @@ ${demoBlock()}
 
 <section id="road"><div class="w">
 <div class="eyebrow mono">Roadmap</div>
-<h2>Proof first. Token after.</h2>
+<h2>No token before a working product.</h2>
 <p class="sub">Every phase ends with something you can check yourself.</p>
 <div class="road">${road}</div>
 </div></section>
@@ -372,7 +372,8 @@ function notFound(origin) {
   });
 }
 
-const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY_HEADERS };
+// no-transform: Cloudflare must not inject anything (analytics beacon, email rewriting) into our pages.
+const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, no-transform", ...SECURITY_HEADERS };
 const PAGES = { "/": home, "/start": start, "/safety": safety, "/privacy": privacy, "/terms": terms, "/log": shipLog };
 
 // Returns a Response for site paths, or null if the path is not a site page.

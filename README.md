@@ -22,7 +22,7 @@
 
 </div>
 
-> **Status: Phase I (Forge) is being built in public. Not live yet.** Nothing here asks you for money or keys, and the public `/mcp` endpoint answers "not live" until v1 ships. Follow [@muniocc](https://x.com/muniocc) for the day it opens.
+> **Status: Phase I (Forge) is being built in public. Not live yet.** Nothing here asks you for money or keys, and the public `/mcp` endpoint answers "not live" until launch. Follow [@muniocc](https://x.com/muniocc) for the day it opens.
 
 ---
 
@@ -39,7 +39,7 @@ A Grok Bot can do real work now. To let it spend money, you hand it your card. M
 | **Safe** | Funds sit in a Safe 1.4.1 smart account you own. Munio never holds funds or your main key. |
 | **Rules** | The Bot gets a limited key, scoped by a Zodiac Roles v2 role: allowed payees, a per-payment cap, a daily allowance that refills, no withdraw, no rule changes. The chain enforces it. |
 | **Check** | Before a payment goes out through Munio, a separate check looks at the payee, the token and the price: pass, ask the owner in the chat, or block. The Bot never approves its own payment. |
-| **Proof** | Open source code, numbers read from the chain, a ship log, and a small Open Vault with a public Bot key. |
+| **Proof** | Open source code, numbers read from the chain, and a ship log. Every claim comes with a link you can check. |
 
 ## What happens if...
 
@@ -67,27 +67,20 @@ Checked on Robinhood Chain (chain id 4663) on 2 Dec 2026: the deployed code is b
 - Some services take payment by signature (x402 "exact"), not by a plain transfer. Those payments come from a small spending pocket that the Safe refills up to the daily limit. The on-chain rules cap the pocket, not each payee inside it. A session-key module can close this gap later.
 - The check runs on Munio's server, so it only sees payments made through Munio. The on-chain rules apply to every payment.
 
-## The Open Vault
-
-<p align="center"><img src="docs/assets/open-vault.jpg" alt="The Open Vault: a key anyone can use, money nobody can take" width="100%"></p>
-
-A small vault with a few dollars and a public Bot key. Its rules only let money move between Munio's own vaults, a little each day. It opens in Phase II, and every number about it will be read straight from the chain.
-
 ## Roadmap
 
-<p align="center"><img src="docs/assets/roadmap.jpg" alt="Proof first. Token after." width="100%"></p>
+<p align="center"><img src="docs/assets/roadmap.jpg" alt="No token before a working product." width="100%"></p>
 
-Proof first, token after. Every phase ends with something you can check yourself. What shipped, day by day: [munio.cc/log](https://munio.cc/log) and [CHANGELOG.md](CHANGELOG.md).
+No token before a working product: Munio opens to every Grok Bot and its token goes live on the same day. Every phase ends with something you can check yourself. What shipped, day by day: [munio.cc/log](https://munio.cc/log) and [CHANGELOG.md](CHANGELOG.md).
 
 ## This repository
 
 ```
-src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed until v1)
+src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed until launch)
 src/site/             pages, all product copy in one file, one stylesheet (CSS only, no scripts)
-src/mcp.js, tools.js  v0 MCP server on Raeto rails, kept and tested, not served
 public/               static files: painting, fonts and their licenses, favicon, link preview
 brand/                brand images and the HTML templates that render them
-test/smoke.mjs        protocol and site tests: no network, no real keys
+test/smoke.mjs        site and route tests: no network, no real keys
 ```
 
 Run the tests with `npm test` (Node 20 or later, nothing to install). Run the site locally with `npm run dev` (Wrangler).

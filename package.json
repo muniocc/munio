@@ -1,9 +1,9 @@
 {
   "name": "munio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "A spending wallet of its own for a Grok Bot: remote MCP server with an in-chat wallet card, on Raeto rails.",
+  "description": "Munio: a Safe with on-chain spending rules for Grok Bot, on Robinhood Chain. Site and server on Cloudflare Workers.",
   "scripts": {
     "test": "node test/smoke.mjs",
     "dev": "wrangler dev --ip 127.0.0.1 --port 8799"

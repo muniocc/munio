@@ -52,7 +52,7 @@ export const LAYERS = [
     n: "IV",
     title: "Proof.",
     kicker: "Verify, don't trust",
-    text: "Open source code, numbers read from the chain, a ship log, and a small Open Vault with a public key.",
+    text: "Open source code, numbers read from the chain, and a ship log. Every claim comes with a link you can check.",
   },
 ];
 
@@ -77,28 +77,27 @@ export const ROADMAP = [
   {
     n: "I",
     title: "Forge",
-    text: "The Safe, the rules, the check and the Grok Bot cards, with a spending history and a weekly spend report. Live with small amounts. Code public on GitHub.",
+    text: "The Safe, the rules, the check and the Grok Bot cards, with a spending history and a weekly spend report. Built in public and tested on chain with our own small amounts. Code public on GitHub.",
     status: "Building",
     now: true,
   },
   {
     n: "II",
-    title: "Open Vault",
-    text: "A small vault with a public Bot key. Weekly proof notes with numbers read from the chain.",
+    title: "Launch",
+    text: "Munio opens to every Grok Bot, and the token goes live the same day. Never a token before a working product. One official address, posted only on munio.cc and @muniocc.",
     status: "Next",
   },
-  { n: "III", title: "Token", text: "Only after the Open Vault has held for 14 days. Proof first.", status: "After proof" },
   {
-    n: "IV",
+    n: "III",
     title: "Arsenal",
     text: "Ready-made rule sets for common Bot jobs. Claude, Muse and any MCP agent.",
-    status: "Month 2",
+    status: "After launch",
   },
   {
-    n: "V",
+    n: "IV",
     title: "Munio Check",
     text: 'Any agent on Robinhood Chain can ask "is this payment safe?" before it pays.',
-    status: "Month 3",
+    status: "Later",
   },
 ];
 
@@ -129,7 +128,7 @@ export const FAQ = [
   },
   {
     q: "Is there a token?",
-    a: "No. Proof first. Any token using our name today is not ours.",
+    a: "Not yet. It goes live on launch day, together with the product, never before it. The only official address will be posted on munio.cc and @muniocc. Any token using our name before then is not ours.",
   },
 ];
 
@@ -179,6 +178,25 @@ export const DEMO = [
 
 // Ship log. Dates in UTC. Every entry says what shipped and, where there is one, where to check it.
 export const LOG = [
+  {
+    date: "2 Dec 2026",
+    title: "Roadmap: product and token launch together",
+    text: "Munio opens to every Grok Bot and its token goes live on the same day, never before the product works. The Open Vault is off the roadmap for now.",
+    href: "/#road",
+    link: "The roadmap",
+  },
+  {
+    date: "2 Dec 2026",
+    title: "Pages are script-free for browsers too",
+    text: "Cloudflare had started adding its analytics script to pages served to browsers. Our security policy kept it from running. It is now switched off, and every page asks Cloudflare not to change it.",
+  },
+  {
+    date: "2 Dec 2026",
+    title: "The early v0 code is gone",
+    text: "The first server, built on Raeto rails, is removed from the repository. The v1 server lands with Forge.",
+    href: "https://github.com/muniocc/munio",
+    link: "github.com/muniocc/munio",
+  },
   {
     date: "2 Dec 2026",
     title: "Code is public",

@@ -4,6 +4,9 @@ What shipped, newest first. Dates in UTC. The same log, with links, lives at [mu
 
 ## 2 Dec 2026
 
+- **Roadmap: product and token launch together.** Munio opens to every Grok Bot and its token goes live on the same day, never before the product works. The Open Vault is off the roadmap for now; the home page shows a Proof section instead, every claim with a link.
+- **Pages are script-free for browsers too.** Cloudflare had started adding its analytics script to pages served to browsers; our security policy kept it from running. It is switched off, and pages now send `Cache-Control: no-transform` so Cloudflare does not change them.
+- **v0 code removed.** The first server, built on Raeto rails, is gone from the repository. The v1 server lands with Forge.
 - **Code is public** under the MIT license: the site, the server, the tests and the brand templates.
 - **munio.cc v1 site:** the plan for Munio v1 in public (Safe, rules, check, proof). Motion in CSS only; no scripts, no cookies, no trackers.
 - **The contracts are already on Robinhood Chain:** Safe 1.4.1 and Zodiac Roles v2, byte-for-byte the same code as on Ethereum mainnet.
