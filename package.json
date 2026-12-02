@@ -6,6 +6,7 @@
   "description": "Munio: a Safe with on-chain spending rules for Grok Bot, on Robinhood Chain. Site and server on Cloudflare Workers.",
   "scripts": {
     "test": "node test/smoke.mjs",
+    "simulate": "node test/forge-sim.mjs",
     "dev": "wrangler dev --ip 127.0.0.1 --port 8799"
   }
 }

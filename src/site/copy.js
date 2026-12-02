@@ -180,6 +180,13 @@ export const DEMO = [
 export const LOG = [
   {
     date: "2 Dec 2026",
+    title: "The rules, tested against the real contracts",
+    text: "A simulated Safe with Munio's rule set on Robinhood Chain. Payments to an approved address within $0.50 went through. An unknown payee, $0.60 in one payment, spending past $5.00 in a day, approve() instead of transfer(), and the Bot changing its own rules were all refused by the contracts. Simulated with eth_simulateV1: no funds moved.",
+    href: "https://github.com/muniocc/munio/blob/main/test/forge-sim.mjs",
+    link: "test/forge-sim.mjs",
+  },
+  {
+    date: "2 Dec 2026",
     title: "Roadmap: product and token launch together",
     text: "Munio opens to every Grok Bot and its token goes live on the same day, never before the product works. The Open Vault is off the roadmap for now.",
     href: "/#road",

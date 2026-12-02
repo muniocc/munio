@@ -4,6 +4,7 @@ What shipped, newest first. Dates in UTC. The same log, with links, lives at [mu
 
 ## 2 Dec 2026
 
+- **The rules, tested against the real contracts.** A simulated Safe with Munio's rule set on Robinhood Chain (`npm run simulate`, eth_simulateV1, no funds): payments to an approved address within $0.50 go through; an unknown payee, $0.60 in one payment, spending past $5.00 in a day, `approve()`, the Bot changing its rules, and the Bot posing as the owner are all refused by the contracts. Rule builders in `src/forge/`.
 - **Roadmap: product and token launch together.** Munio opens to every Grok Bot and its token goes live on the same day, never before the product works. The Open Vault is off the roadmap for now; the home page shows a Proof section instead, every claim with a link.
 - **Pages are script-free for browsers too.** Cloudflare had started adding its analytics script to pages served to browsers; our security policy kept it from running. It is switched off, and pages now send `Cache-Control: no-transform` so Cloudflare does not change them.
 - **v0 code removed.** The first server, built on Raeto rails, is gone from the repository. The v1 server lands with Forge.

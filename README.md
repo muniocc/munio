@@ -62,6 +62,21 @@ Checked on Robinhood Chain (chain id 4663) on 2 Dec 2026: the deployed code is b
 
 <p align="center"><img src="docs/assets/rules.jpg" alt="Rules your Bot can't break: an example rule set" width="100%"></p>
 
+### The rules, tested against the real contracts
+
+`npm run simulate` builds a Safe with Munio's rule set on top of the latest Robinhood Chain block, using the node's `eth_simulateV1`: no keys, no funds, nothing sent. Payments to an approved address within $0.50 go through. These are refused by the contracts themselves, each for its own reason:
+
+| What the Bot tries | Refused with |
+|---|---|
+| Pay an address the owner never approved | `ConditionViolation(OrViolation)` |
+| Pay $0.60 when the cap is $0.50 | `ConditionViolation(ParameterGreaterThanAllowed)` |
+| Call `approve()` instead of `transfer()` | `ConditionViolation(FunctionNotAllowed)` |
+| Spend past $5.00 in one day | `ConditionViolation(AllowanceExceeded)` |
+| Change its own rules | `OwnableUnauthorizedAccount` |
+| Move money as if it owned the Safe | `GS026` |
+
+The owner can still withdraw at any time, and the daily allowance refills after 00:00 UTC. The rule builders live in [`src/forge/`](src/forge/) and the run in [`test/forge-sim.mjs`](test/forge-sim.mjs).
+
 ### Known limits, said first
 
 - Some services take payment by signature (x402 "exact"), not by a plain transfer. Those payments come from a small spending pocket that the Safe refills up to the daily limit. The on-chain rules cap the pocket, not each payee inside it. A session-key module can close this gap later.
@@ -86,7 +101,9 @@ src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed
 src/site/             pages, all product copy in one file, one stylesheet (CSS only, no scripts)
 public/               static files: painting, fonts and their licenses, favicon, link preview
 brand/                brand images and the HTML templates that render them
-test/smoke.mjs        site and route tests: no network, no real keys
+src/forge/            rule builders: Safe, Zodiac Roles v2 module, the Bot's role (calldata only, nothing signs)
+test/smoke.mjs        site, route and rule-builder tests: no network, no real keys
+test/forge-sim.mjs    the rule set simulated on Robinhood Chain (eth_simulateV1): no keys, no funds
 ```
 
 Run the tests with `npm test` (Node 20 or later, nothing to install). Run the site locally with `npm run dev` (Wrangler).

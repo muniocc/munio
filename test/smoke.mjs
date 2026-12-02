@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { SEL, transferConditions, transferData } from "../src/forge/rules.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -52,5 +54,23 @@ const joined = all.join("\n");
 const odd = [...new Set(joined.match(/[^\x00-\x7F]/g) || [])].filter((c) => !"≈·…≤→✓●".includes(c));
 assert.deepEqual(odd, [], "public pages are plain English text");
 pass(`site: 6 pages + llms.txt, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
+
+// 2. Forge rule builders (offline): selectors match their signatures, the condition tree has the shape Roles v2 expects.
+const keccak = (s) => createHash("keccak-256").update(s).digest("hex");
+const SIGNATURES = {
+  safeSetup: "setup(address[],uint256,address,bytes,address,address,uint256,address)", createProxyWithNonce: "createProxyWithNonce(address,bytes,uint256)",
+  execTransaction: "execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)", enableModule: "enableModule(address)",
+  isModuleEnabled: "isModuleEnabled(address)", multiSend: "multiSend(bytes)", deployModule: "deployModule(address,bytes,uint256)", rolesSetUp: "setUp(bytes)",
+  scopeTarget: "scopeTarget(bytes32,address)", scopeFunction: "scopeFunction(bytes32,address,bytes4,(uint8,uint8,uint8,bytes)[],uint8)",
+  setAllowance: "setAllowance(bytes32,uint128,uint128,uint128,uint64,uint64)", assignRoles: "assignRoles(address,bytes32[],bool[])",
+  execTransactionWithRole: "execTransactionWithRole(address,uint256,bytes,uint8,bytes32,bool)", transfer: "transfer(address,uint256)",
+  approve: "approve(address,uint256)", balanceOf: "balanceOf(address)",
+};
+for (const [name, sig] of Object.entries(SIGNATURES)) assert.equal(SEL[name], keccak(sig).slice(0, 8), `selector ${name}`);
+const tree = transferConditions({ payees: ["0x000000000000000000000000000000000005e7c1", "0x0000000000000000000000000000000000000b07"], perPaymentMax: 500000n });
+assert.deepEqual(tree.map((c) => [c.parent, c.paramType, c.operator]), [[0, 5, 5], [0, 0, 2], [0, 0, 1], [1, 1, 16], [1, 1, 16], [2, 1, 18], [2, 1, 28]], "breadth-first condition tree");
+assert.equal(BigInt(tree[5].compValue), 500001n, "per-payment cap is inclusive");
+assert.equal(transferData("0x000000000000000000000000000000000005e7c1", 1n), "0xa9059cbb" + "5e7c1".padStart(64, "0") + "1".padStart(64, "0"), "transfer calldata");
+pass("forge: 16 selectors, condition tree, calldata");
 
 console.log("ALL PASS");
