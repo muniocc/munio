@@ -3,6 +3,9 @@ contact_links:
   - name: Report a security problem privately
     url: https://github.com/muniocc/munio/security/advisories/new
     about: Please do not open public issues for security problems.
+  - name: Questions and ideas
+    url: https://github.com/muniocc/munio/discussions
+    about: Ask in GitHub Discussions.
   - name: Updates on X
     url: https://x.com/muniocc
-    about: munio.cc is our only site and @muniocc our only account.
+    about: Official links live only at munio.cc/links. We never DM first.

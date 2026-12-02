@@ -1,5 +1,5 @@
 import { CSS } from "./style.js";
-import { BRAND, BUILT_ON, LAYERS, RULES, PRINCIPLES, ROADMAP, FAQ, DEMO, LOG, PROGRESS } from "./copy.js";
+import { BRAND, BUILT_ON, LAYERS, RULES, PRINCIPLES, ROADMAP, FAQ, DEMO, LOG, PROGRESS, OFFICIAL, SAFETY_NOTICE, AUDITS, AUDIT_LINKS, PROMISES, FIXES } from "./copy.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -96,8 +96,8 @@ function topBar(path, solid) {
 }
 
 function footer() {
-  return `<div class="notice"><div class="w">${esc(BRAND.safetyLine)}</div></div>
-<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="${esc(BRAND.github)}">GitHub</a><a href="/log">Log</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
+  return `<div class="notice"><div class="w">${esc(BRAND.safetyLine).replace("munio.cc/links", '<a href="/links">munio.cc/links</a>')}</div></div>
+<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="${esc(BRAND.github)}">GitHub</a><a href="/links">Links</a><a href="/log">Log</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
 }
 
 function layout({ title, description, path, origin, body, solid = true }) {
@@ -276,6 +276,8 @@ function safety(origin) {
 <p>Your Bot gets a limited key. The rules for that key (who it may pay, how much per payment, how much per day) are set with Zodiac Roles and enforced by the chain. They hold even if Munio is offline or your Bot is tricked. Only you can change them.</p>
 <h2>A check before payments</h2>
 <p>Payments that go through Munio are checked first: payee, token and price. Anything outside your rules is blocked, and anything above your line asks you in the chat. The check runs on Munio's server, so it only sees payments made through Munio. The on-chain rules apply to every payment.</p>
+<h2>Audits, said plainly</h2>
+<p>${esc(AUDITS)} ${AUDIT_LINKS.map(([n, h]) => `<a href="${esc(h)}">${esc(n)}</a>`).join(" · ")}</p>
 <h2>What can still go wrong</h2>
 <ul>
 <li>Some services take payment by signature, not by a plain transfer. Those payments come from a small spending pocket that your Safe refills, up to your daily limit. If your Bot's key leaked, what is in the pocket could be lost.</li>
@@ -283,7 +285,11 @@ function safety(origin) {
 <li>Safe and Zodiac Roles are audited and widely used, but no code is risk-free.</li>
 <li>Fake copies of Munio may appear. ${esc(BRAND.safetyLine)}</li>
 </ul>
-<p>Found a security problem? Write to <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>.</p>`,
+<h2>Fixed</h2>
+<ul>${FIXES.map((f) => `<li>${esc(f.date)}: ${esc(f.text)} <a href="${esc(BRAND.github)}/commit/${esc(f.commit)}">${esc(f.commit)}</a></li>`).join("")}</ul>
+<h2>Safety notice</h2>
+<ul>${SAFETY_NOTICE.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+<p>Found a security problem? Write to <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>. We post a short note within hours and a full write-up within 72 hours.</p>`,
   });
 }
 
@@ -348,6 +354,26 @@ function docs(origin) {
   });
 }
 
+function links(origin) {
+  const rows = OFFICIAL.map(([label, value]) => {
+    const shown = /^https?:/.test(value) ? `<a href="${esc(value)}">${esc(value.replace(/^https:\/\//, ""))}</a>` : /@/.test(value) && !/ /.test(value) ? `<a href="mailto:${esc(value)}">${esc(value)}</a>` : esc(value);
+    return `<li><b>${esc(label)}</b> ${shown}</li>`;
+  }).join("");
+  return textPage({
+    title: "Links",
+    description: "Munio's official links. Anything else is not us.",
+    path: "/links",
+    origin,
+    inner: `<p class="mono">Official links</p>
+<h1>The only official links</h1>
+<p>If a link is not on this page, it is not Munio. On launch day the token contract and the fee wallet appear here first.</p>
+<ul>${rows}</ul>
+<h2>Munio safety. Read before you click.</h2>
+<ul>${SAFETY_NOTICE.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+<p>Don't trust us. Check.</p>`,
+  });
+}
+
 function privacy(origin) {
   return textPage({
     title: "Privacy",
@@ -389,6 +415,10 @@ function shipLog(origin) {
     inner: `<p class="mono">Ship log</p>
 <h1>What shipped</h1>
 <p>Every entry says what shipped and where to check it. Dates in UTC.</p>
+<h2>Promises</h2>
+<p>Every "Next" we post, with the day we said it and the day it was done. Kept: ${PROMISES.filter((p) => p.done).length} of ${PROMISES.length}${PROMISES.some((p) => !p.done) ? `, ${PROMISES.filter((p) => !p.done).length} open` : ""}.</p>
+<ul class="promises">${PROMISES.map((p) => `<li><b>${p.done ? "Done " + esc(p.done) : "Open"}</b> ${esc(p.text)} <a href="${esc(p.href)}">Said ${esc(p.said)}</a></li>`).join("")}</ul>
+<h2>Shipped</h2>
 <div class="log">${items}</div>`,
   });
 }
@@ -436,7 +466,7 @@ function notFound(origin) {
 
 // no-transform: Cloudflare must not inject anything (analytics beacon, email rewriting) into our pages.
 const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, no-transform", ...SECURITY_HEADERS };
-const PAGES = { "/": home, "/start": start, "/docs": docs, "/safety": safety, "/privacy": privacy, "/terms": terms, "/log": shipLog };
+const PAGES = { "/": home, "/start": start, "/docs": docs, "/links": links, "/safety": safety, "/privacy": privacy, "/terms": terms, "/log": shipLog };
 
 // Returns a Response for site paths, or null if the path is not a site page.
 // Images, fonts, the favicon and the link preview are static files in public/, served before this Worker runs.
@@ -456,7 +486,7 @@ export function sitePage(url, method) {
     });
   }
   if (path === "/.well-known/security.txt")
-    return new Response(`Contact: mailto:${BRAND.email}\nPreferred-Languages: en\n`, {
+    return new Response(`Contact: mailto:${BRAND.email}\nExpires: 2027-06-01T00:00:00.000Z\nPreferred-Languages: en\nCanonical: ${SITE}/.well-known/security.txt\nPolicy: ${BRAND.github}/blob/main/.github/SECURITY.md\n`, {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   return null;

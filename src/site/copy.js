@@ -11,7 +11,7 @@ export const BRAND = {
   status: "Phase I is being forged in public. Not live yet.",
   disclaimer: "Independent project. Not affiliated with X or the makers of Grok Bot.",
   safetyLine:
-    "munio.cc is our only site and @muniocc our only account. We never DM first and never ask for keys or seed phrases. Munio has no token yet; any token using our name is not ours.",
+    "We never DM first. Official links: munio.cc/links. No token yet.",
   x: "https://x.com/muniocc",
   github: "https://github.com/muniocc/munio",
   xHandle: "@muniocc",
@@ -85,7 +85,7 @@ export const ROADMAP = [
   {
     n: "II",
     title: "Launch",
-    text: "Munio opens to every Grok Bot, and the token goes live the same day. Never a token before a working product. One official address, posted only on munio.cc and @muniocc.",
+    text: "Munio opens to every Grok Bot, and the token goes live the same day. Never a token before a working product. One official address, posted on munio.cc/links.",
     status: "Next",
   },
   {
@@ -129,7 +129,7 @@ export const FAQ = [
   },
   {
     q: "Is there a token?",
-    a: "Not yet. It goes live on launch day, together with the product, never before it. The only official address will be posted on munio.cc and @muniocc. Any token using our name before then is not ours.",
+    a: "Not yet. It goes live on launch day, together with the product, never before it. The only official address will be on munio.cc/links and in our X bio, signed by our public fee wallet. Any token using our name before then is not ours.",
   },
 ];
 
@@ -177,6 +177,57 @@ export const DEMO = [
   },
 ];
 
+// Official links: the one place that says what is really Munio. README.md mirrors it word for word (checked in the tests).
+export const OFFICIAL = [
+  ["Website", "https://munio.cc"],
+  ["X", "https://x.com/muniocc"],
+  ["GitHub", "https://github.com/muniocc/munio"],
+  ["Email", "hello@munio.cc"],
+  ["Token contract", "None yet. Any Munio token before launch day is fake."],
+  ["Fee wallet", "Not created yet. On launch day it is posted here and signs the official contract address."],
+];
+
+// The safety notice, in full. Shown on /links and /safety, and in README.md.
+export const SAFETY_NOTICE = [
+  "Official links live only at munio.cc/links. Anything else is not us.",
+  'We never DM first. No DM support, no "admins", no airdrops, no presales, no whitelists.',
+  'We never ask for your seed phrase, private key, or a wallet signature to "verify", "claim" or "fix" anything.',
+  "Munio never holds your money or your keys. Your money stays in your own Safe.",
+  'Token: there is none yet. Any "Munio" token before launch day is fake. On launch day, the only contract is the one on munio.cc/links, in our X bio, and signed by our public fee wallet.',
+  "Not financial advice. No promises of price or returns.",
+];
+
+// Audits, said plainly. Munio's own code is not audited, and nothing on the site may say otherwise.
+export const AUDITS = "Munio writes no contracts. Your money sits in Safe and Zodiac Roles, unmodified and audited. Munio's own code is not audited.";
+export const AUDIT_LINKS = [
+  ["Safe audits", "https://docs.safe.global/advanced/smart-account-audits"],
+  ["Zodiac Roles audits and versions", "https://docs.zodiac.eco/developers/roles/deployments"],
+];
+
+// Promises: every "Next: ..." we post, with the day we said it and the day it was done.
+export const PROMISES = [
+  {
+    said: "2 Dec 2026",
+    text: "The first Safe on Robinhood Chain, and the first payment the chain refuses.",
+    href: "https://x.com/muniocc/status/2128018035290358150",
+    done: null,
+  },
+];
+
+// Security and privacy problems we fixed, each with its commit.
+export const FIXES = [
+  {
+    date: "2 Dec 2026",
+    text: "Cloudflare had started adding its analytics script to pages served to browsers. Switched off, and every page now asks Cloudflare not to change it.",
+    commit: "41842cc",
+  },
+  {
+    date: "2 Dec 2026",
+    text: "Moved to the patched Zodiac Roles 2.1.1. Zodiac lists 2.1.0 as vulnerable since 1 June 2026; that incident hit setups where a Safe is a role member, and Munio's role members are plain keys. Munio now uses 2.1.1 only.",
+    commit: "57ee988",
+  },
+];
+
 // Forge progress, shown on /docs. Done means done and checkable; nothing here is live until launch.
 export const PROGRESS = [
   ["Rules on Safe and Zodiac Roles v2, simulated on Robinhood Chain: 22 of 22 cases", true],
@@ -193,6 +244,20 @@ export const PROGRESS = [
 
 // Ship log. Dates in UTC. Every entry says what shipped and, where there is one, where to check it.
 export const LOG = [
+  {
+    date: "2 Dec 2026",
+    title: "Official links and a safety notice",
+    text: "One page with every official link, and a place for the contract and the fee wallet on launch day. Promises now show the day we made them and the day they were done.",
+    href: "/links",
+    link: "munio.cc/links",
+  },
+  {
+    date: "2 Dec 2026",
+    title: "Moved to the patched Zodiac Roles 2.1.1",
+    text: "Zodiac lists Roles 2.1.0 as vulnerable since 1 June 2026. That incident hit setups where a Safe is a role member; Munio's role members are plain keys, so its design was not affected. Munio now uses 2.1.1 only, the same bytecode as on Ethereum, and the simulation passes 22 of 22 on it.",
+    href: "https://docs.zodiac.eco/developers/security",
+    link: "Zodiac security notice",
+  },
   {
     date: "2 Dec 2026",
     title: "Docs and the Forge progress",
@@ -242,7 +307,7 @@ export const LOG = [
     date: "2 Dec 2026",
     title: "The contracts are already on Robinhood Chain",
     text: "Safe 1.4.1 and Zodiac Roles v2 are deployed on Robinhood Chain with the same bytecode as on Ethereum mainnet. Munio writes no new contracts.",
-    href: "https://robinhoodchain.blockscout.com/address/0x9646fDAD06d3e24444381f44362a3B0eB343D337",
+    href: "https://robinhoodchain.blockscout.com/address/0xF2964CE6161ce0e75964Fe7927cE114cb0B283D5",
     link: "Zodiac Roles v2 on Robinhood Chain",
   },
   {

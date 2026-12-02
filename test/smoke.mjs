@@ -12,6 +12,7 @@ import { encodeParams } from "../src/forge/abi.js";
 import { handleMcpPost, TOOLS } from "../src/mcp.js";
 import { signRoute, planPause, planApprove, SIGN_CSP } from "../src/sign.js";
 import { createSafeCall } from "../src/forge/rules.js";
+import { OFFICIAL, SAFETY_NOTICE } from "../src/site/copy.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -40,7 +41,7 @@ assert.ok(
   !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com|github\.com\/muniocc)[a-z0-9.-]+\//i.test(page),
   "no outside resources; links only to x.com, our GitHub and the chain explorer",
 );
-for (const path of ["/start", "/docs", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/security.txt"]) {
+for (const path of ["/start", "/docs", "/links", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/security.txt"]) {
   res = await worker.fetch(new Request(`https://munio.test${path}`));
   assert.equal(res.status, 200, path);
 }
@@ -57,11 +58,11 @@ res = await worker.fetch(new Request("https://www.munio.cc/start"));
 assert.equal(res.status, 301);
 assert.equal(res.headers.get("location"), "https://munio.cc/start");
 const all = [];
-for (const path of ["/", "/start", "/docs", "/safety", "/privacy", "/terms", "/log", "/llms.txt"]) all.push(await (await worker.fetch(new Request(`https://munio.test${path}`))).text());
+for (const path of ["/", "/start", "/docs", "/links", "/safety", "/privacy", "/terms", "/log", "/llms.txt"]) all.push(await (await worker.fetch(new Request(`https://munio.test${path}`))).text());
 const joined = all.join("\n");
 const odd = [...new Set(joined.match(/[^\x00-\x7F]/g) || [])].filter((c) => !"≈·…≤→✓●".includes(c));
 assert.deepEqual(odd, [], "public pages are plain English text");
-pass(`site: 7 pages + llms.txt, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
+pass(`site: 8 pages + llms.txt, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
 
 // 2. Forge rule builders (offline): selectors match their signatures, the condition tree has the shape Roles v2 expects.
 const keccak = (s) => createHash("keccak-256").update(s).digest("hex");
@@ -277,5 +278,20 @@ assert.equal(out.result.structuredContent.tx, "0x" + tx.bytesToHex(tx.keccak256(
 assert.ok(!JSON.stringify(out).includes(k46.slice(2)), "the key never comes back in a response");
 globalThis.fetch = realFetch;
 pass("munio_setup and munio_pay: block and ask send nothing, a pass is checked, dry-run, signed and sent once; the key never comes back");
+
+// 9. Trust pack: official links mirrored in README, the notice links to them, security.txt is complete, honest audit line.
+const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+for (const [label, value] of OFFICIAL) assert.ok(readme.includes(`- **${label}:** ${value}`), `README mirrors ${label}`);
+for (const line of SAFETY_NOTICE) assert.ok(readme.includes(`- ${line}`), `README has the notice line: ${line.slice(0, 30)}`);
+const home = await (await worker.fetch(new Request("https://munio.test/"))).text();
+assert.ok(home.includes('<a href="/links">munio.cc/links</a>'), "every page's notice links to the official links");
+const sec = await (await worker.fetch(new Request("https://munio.test/.well-known/security.txt"))).text();
+for (const field of ["Contact: mailto:hello@munio.cc", "Expires: ", "Canonical: ", "Policy: "]) assert.ok(sec.includes(field), `security.txt has ${field}`);
+assert.ok(new Date(sec.match(/Expires: (\S+)/)[1]) > new Date("2026-12-03"), "security.txt has not expired");
+const everything = [home, readme, ...(await Promise.all(["/docs", "/links", "/safety", "/log", "/llms.txt"].map(async (p) => (await worker.fetch(new Request("https://munio.test" + p))).text())))].join("\n");
+assert.ok(!/Munio(?:'s)? (?:code )?(?:is|has been) audited|audited by|audited Munio/i.test(everything), "nothing says Munio's own code is audited");
+assert.ok(everything.includes("Munio's own code is not audited"), "the honest audit line is there");
+assert.ok(!/0x9646fDAD06d3e24444381f44362a3B0eB343D337/i.test(everything.replace(/2\.1\.0[^\n]*/g, "")), "no link to the vulnerable Roles 2.1.0");
+pass("trust: official links mirrored in README, notice links them, security.txt complete, honest audit line, Roles 2.1.1 only");
 
 console.log("ALL PASS");

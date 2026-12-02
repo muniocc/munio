@@ -113,11 +113,33 @@ test/forge-sim.mjs    the rule set simulated on Robinhood Chain (eth_simulateV1)
 
 Run the tests with `npm test` (Node 20 or later, nothing to install). Run the site locally with `npm run dev` (Wrangler).
 
+## Official links
+
+The same list as [munio.cc/links](https://munio.cc/links). If a link is not here, it is not Munio.
+
+- **Website:** https://munio.cc
+- **X:** https://x.com/muniocc
+- **GitHub:** https://github.com/muniocc/munio
+- **Email:** hello@munio.cc
+- **Token contract:** None yet. Any Munio token before launch day is fake.
+- **Fee wallet:** Not created yet. On launch day it is posted here and signs the official contract address.
+
+### Munio safety. Read before you click.
+
+- Official links live only at munio.cc/links. Anything else is not us.
+- We never DM first. No DM support, no "admins", no airdrops, no presales, no whitelists.
+- We never ask for your seed phrase, private key, or a wallet signature to "verify", "claim" or "fix" anything.
+- Munio never holds your money or your keys. Your money stays in your own Safe.
+- Token: there is none yet. Any "Munio" token before launch day is fake. On launch day, the only contract is the one on munio.cc/links, in our X bio, and signed by our public fee wallet.
+- Not financial advice. No promises of price or returns.
+
+Don't trust us. Check.
+
 ## Security
 
-Please report problems privately through [GitHub private vulnerability reporting](https://github.com/muniocc/munio/security/advisories/new) or hello@munio.cc. See [SECURITY.md](.github/SECURITY.md).
+Please report problems privately through [GitHub private vulnerability reporting](https://github.com/muniocc/munio/security/advisories/new) or hello@munio.cc. See [SECURITY.md](.github/SECURITY.md). Questions go to [GitHub Discussions](https://github.com/muniocc/munio/discussions).
 
-munio.cc is our only site and @muniocc our only account. We never DM first and never ask for keys or seed phrases. Munio has no token yet; any token using our name is not ours.
+Munio writes no contracts. Your money sits in Safe and Zodiac Roles, unmodified and audited ([Safe audits](https://docs.safe.global/advanced/smart-account-audits), [Zodiac Roles audits and versions](https://docs.zodiac.eco/developers/roles/deployments)). Munio's own code is not audited.
 
 ## Credits
 
