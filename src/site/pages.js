@@ -1,5 +1,5 @@
 import { CSS } from "./style.js";
-import { BRAND, BUILT_ON, LAYERS, RULES, PRINCIPLES, ROADMAP, FAQ } from "./copy.js";
+import { BRAND, BUILT_ON, LAYERS, RULES, PRINCIPLES, ROADMAP, FAQ, DEMO, LOG } from "./copy.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -19,8 +19,31 @@ const NAV = [
   ["/#how", "How it works"],
   ["/#vault", "Open Vault"],
   ["/#road", "Roadmap"],
+  ["/log", "Log"],
   ["/safety", "Safety"],
 ];
+
+const SITE = "https://munio.cc";
+// A plain link to X's post composer: no script, no tracking, nothing loads until someone clicks.
+const shareLink = (text, path) =>
+  `<a class="share mono" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&amp;url=${encodeURIComponent(SITE + path)}">Share</a>`;
+const VERDICT = { ok: "pass", bad: "block", ask: "ask you", skip: "skipped" };
+
+function demoBlock() {
+  const inputs = DEMO.map((d, i) => `<input type="radio" name="demo" id="d-${d.id}"${i === 0 ? " checked" : ""}>`).join("");
+  const tabs = DEMO.map((d, i) => `<label for="d-${d.id}"><i>${["I", "II", "III", "IV"][i]}</i>${esc(d.tab)}</label>`).join("");
+  const scenes = DEMO.map((d) => {
+    const checks = d.check.map(([t, v]) => `<li>${esc(t)} <span class="v-${v}">${VERDICT[v]}</span></li>`).join("");
+    return `<div class="scn s-${d.id}">
+<div class="ph mono"><b>What happens</b>Example</div>
+<div class="msg">${esc(d.ask)}</div>
+<div class="say">${esc(d.bot)}</div>
+<div class="lane"><div><div class="ct mono"><span>Munio check</span></div><ul>${checks}</ul></div>
+<div><div class="ct mono"><span>On-chain rules</span></div><ul><li>${esc(d.chain[0])} <span class="v-${d.chain[1]}">${VERDICT[d.chain[1]]}</span></li></ul></div></div>
+<div class="result ${d.tone}">${esc(d.result)}</div></div>`;
+  }).join("");
+  return `<div class="demo">${inputs}<div class="tabs">${tabs}</div><div class="stage">${scenes}</div></div>`;
+}
 
 const ART = `<picture><source media="(max-width:700px)" srcset="/assets/forge-1000.jpg"><img class="art" src="/assets/forge-1920.jpg" alt="" width="1920" height="1763"></picture>`;
 
@@ -34,7 +57,7 @@ function topBar(path, solid) {
 
 function footer() {
   return `<div class="notice"><div class="w">${esc(BRAND.safetyLine)}</div></div>
-<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
+<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="/log">Log</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
 }
 
 function layout({ title, description, path, origin, body, solid = true }) {
@@ -116,9 +139,16 @@ ${ART}
 <div class="plates">${layers}</div>
 </div></section>
 
-<section><div class="w split">
+<section id="what-if"><div class="w">
+<div class="eyebrow mono">What happens if ${shareLink("What happens when a Grok Bot gets tricked into paying? With Munio: blocked by the check, then by the chain.", "/#what-if")}</div>
+<h2>Try to make it lose money.</h2>
+<p class="sub">Four things that happen to Bots that hold money. Pick one and see which layer stops it.</p>
+${demoBlock()}
+</div></section>
+
+<section id="rules"><div class="w split">
 <div>
-<div class="eyebrow mono">Rules your Bot can't break</div>
+<div class="eyebrow mono">Rules your Bot can't break ${shareLink("Rules your Grok Bot can't break: set once, enforced by the chain. Fortify your Bot.", "/#rules")}</div>
 <h2>Set it once. <em>The chain holds the line.</em></h2>
 <p class="sub">If Munio went offline tomorrow, the rules would still hold. If someone tricked your Bot, the rules would still hold. If your Bot's key leaked, the most that could ever leave your vault is one day's limit.</p>
 <div class="links2">${built}</div>
@@ -127,7 +157,7 @@ ${ART}
 </div></section>
 
 <section class="dark" id="vault"><div class="w">
-<div class="eyebrow mono">The Open Vault · Phase II</div>
+<div class="eyebrow mono">The Open Vault · Phase II ${shareLink("A small vault with a public Bot key. Money nobody can take. Fortify your Bot.", "/#vault")}</div>
 <h2>A key anyone can use.<br><em>Money nobody can take.</em></h2>
 <p class="sub">A small vault with a few dollars and a public Bot key. Its rules only let money move between Munio's own vaults, a little each day. When it opens, every number here will be read straight from the chain.</p>
 <div class="vaultbox">
@@ -236,6 +266,53 @@ function terms(origin) {
   });
 }
 
+function shipLog(origin) {
+  const items = LOG.map(
+    (l) =>
+      `<article><div class="mono">${esc(l.date)}</div><div><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p>${l.href ? `<p><a href="${esc(l.href)}">${esc(l.link)}</a></p>` : ""}</div></article>`,
+  ).join("");
+  return textPage({
+    title: "Log",
+    description: "What Munio shipped, day by day, with links to check.",
+    path: "/log",
+    origin,
+    inner: `<p class="mono">Ship log</p>
+<h1>What shipped</h1>
+<p>Every entry says what shipped and where to check it. Dates in UTC.</p>
+<div class="log">${items}</div>`,
+  });
+}
+
+function llmsTxt() {
+  const layers = LAYERS.map((l) => `- ${l.title} ${l.text}`).join("\n");
+  const road = ROADMAP.map((r) => `- Phase ${r.n}, ${r.title} (${r.status}): ${r.text}`).join("\n");
+  const built = BUILT_ON.map((b) => `- ${b.name}: ${b.href}`).join("\n");
+  return `# Munio
+
+> ${BRAND.tagline} ${BRAND.oneLiner}
+
+Status: ${BRAND.status}
+
+## How it works
+${layers}
+
+## Contracts it builds on (Robinhood Chain, chain id 4663)
+${built}
+
+## Roadmap
+${road}
+
+## Safety
+${BRAND.safetyLine}
+
+## Pages
+- ${SITE}/ : overview
+- ${SITE}/safety : how it stays safe and what can still go wrong
+- ${SITE}/log : ship log
+- ${BRAND.x} : updates
+`;
+}
+
 function notFound(origin) {
   return textPage({
     title: "Not found",
@@ -247,7 +324,7 @@ function notFound(origin) {
 }
 
 const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY_HEADERS };
-const PAGES = { "/": home, "/start": start, "/safety": safety, "/privacy": privacy, "/terms": terms };
+const PAGES = { "/": home, "/start": start, "/safety": safety, "/privacy": privacy, "/terms": terms, "/log": shipLog };
 
 // Returns a Response for site paths, or null if the path is not a site page.
 // Images, fonts, the favicon and the link preview are static files in public/, served before this Worker runs.
@@ -256,6 +333,8 @@ export function sitePage(url, method) {
   const origin = url.origin;
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   if (PAGES[path]) return new Response(PAGES[path](origin), { headers: HTML });
+  if (path === "/llms.txt")
+    return new Response(llmsTxt(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (path === "/robots.txt")
     return new Response("User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   if (path === "/.well-known/security.txt")

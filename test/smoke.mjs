@@ -163,11 +163,13 @@ assert.match(page, /Not live yet/, "the home page says the product is not live y
 const csp = res.headers.get("content-security-policy");
 assert.ok(csp.includes("default-src 'none'") && csp.includes("font-src 'self'") && csp.includes("img-src 'self' data:"), "home must send a strict CSP");
 assert.ok(!/<script/i.test(page), "site pages carry no scripts");
+assert.equal((page.match(/<input type="radio" name="demo"/g) || []).length, 4, "the what-if block has 4 cases");
+assert.equal((page.match(/ checked>/g) || []).length, 1, "one case is shown by default");
 assert.ok(
   !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com)[a-z0-9.-]+\//i.test(page),
   "no outside resources; links only to x.com and the chain explorer",
 );
-for (const path of ["/start", "/safety", "/privacy", "/terms", "/robots.txt", "/.well-known/security.txt"]) {
+for (const path of ["/start", "/safety", "/privacy", "/terms", "/log", "/llms.txt", "/robots.txt", "/.well-known/security.txt"]) {
   res = await worker.fetch(new Request(`https://munio.test${path}`));
   assert.equal(res.status, 200, path);
 }
@@ -184,10 +186,10 @@ res = await worker.fetch(new Request("https://www.munio.cc/start"));
 assert.equal(res.status, 301);
 assert.equal(res.headers.get("location"), "https://munio.cc/start");
 const all = [];
-for (const path of ["/", "/start", "/safety", "/privacy", "/terms"]) all.push(await (await worker.fetch(new Request(`https://munio.test${path}`))).text());
+for (const path of ["/", "/start", "/safety", "/privacy", "/terms", "/log", "/llms.txt"]) all.push(await (await worker.fetch(new Request(`https://munio.test${path}`))).text());
 const joined = all.join("\n");
 const odd = [...new Set(joined.match(/[^\x00-\x7F]/g) || [])].filter((c) => !"≈·…≤→✓●".includes(c));
 assert.deepEqual(odd, [], "public pages are plain English text");
-pass(`site: 5 pages, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
+pass(`site: 6 pages + llms.txt, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
 
 console.log("ALL PASS");

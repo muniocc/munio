@@ -92,6 +92,34 @@ details p{color:var(--ink2);margin:12px 0 0;max-width:760px}
 .notice{background:var(--night2);color:#CFC5B4;border-top:1px solid rgba(246,241,231,.08);padding:22px 0;font-size:14.5px}
 footer{background:var(--night);color:#8E8474;padding:40px 0 48px;font-size:14px}
 footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{margin-right:18px;color:var(--muted)}
+/* demo: what happens if... (radio inputs + CSS, no scripts) */
+.demo{position:relative;display:grid;grid-template-columns:330px 1fr;gap:28px;margin-top:56px;align-items:start}
+.demo input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tabs label{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid var(--rule);border-radius:16px;margin-bottom:10px;cursor:pointer;background:var(--card);font:600 17px "Inter Tight",sans-serif}
+.tabs label i{font:600 18px Cinzel,serif;color:var(--ember);font-style:normal;min-width:26px}
+.tabs label:hover{border-color:#B9AE9C}
+.stage{background:var(--night);color:var(--bone);border-radius:22px;padding:22px;min-height:360px;box-shadow:0 30px 60px -40px rgba(40,25,10,.6)}
+.scn{display:none}
+.scn .msg{margin:0 0 10px auto}
+.scn .say{margin:0 0 14px}
+.lane{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lane>div{background:var(--bone);color:var(--ink);border-radius:14px;padding:14px 16px}
+.lane ul{list-style:none;margin:8px 0 0;padding:0;font:500 12.5px "IBM Plex Mono",monospace}
+.lane li{padding:5px 0;border-top:1px dashed #DDD3C2}.lane li:first-child{border-top:0}
+.v-ok{color:var(--ok)}.v-bad{color:#C2410C}.v-ask{color:#B45309}.v-skip{color:#7A6E5E}
+.result{margin-top:12px;border-radius:14px;padding:14px 16px;font:600 16px "Inter Tight",sans-serif;border:1px solid var(--line);color:var(--bone)}
+.result.ok{background:rgba(31,122,61,.18)}.result.bad{background:rgba(194,65,12,.22)}.result.warn{background:rgba(180,83,9,.22)}.result.ask{background:rgba(255,138,61,.16)}
+.share{display:inline-flex;margin-left:auto;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;color:var(--ink2)}
+.share:hover{border-color:var(--ink2)}
+.dark .share{border-color:rgba(246,241,231,.25);color:var(--muted)}
+.eyebrow .share{margin-left:auto}
+.log{margin-top:40px;border-top:1px solid var(--rule)}
+.log article{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.log h3{font:700 22px/1.2 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px}.log p{margin:0 0 6px;color:#3E352B}
+#d-job:checked~.tabs label[for=d-job]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-job:checked~.stage .s-job{display:block}#d-job:focus-visible~.tabs label[for=d-job]{outline:2px solid var(--ember);outline-offset:2px}
+#d-trick:checked~.tabs label[for=d-trick]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-trick:checked~.stage .s-trick{display:block}#d-trick:focus-visible~.tabs label[for=d-trick]{outline:2px solid var(--ember);outline-offset:2px}
+#d-leak:checked~.tabs label[for=d-leak]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-leak:checked~.stage .s-leak{display:block}#d-leak:focus-visible~.tabs label[for=d-leak]{outline:2px solid var(--ember);outline-offset:2px}
+#d-ask:checked~.tabs label[for=d-ask]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-ask:checked~.stage .s-ask{display:block}#d-ask:focus-visible~.tabs label[for=d-ask]{outline:2px solid var(--ember);outline-offset:2px}
 /* text pages */
 .page{background:var(--paper);padding:72px 0 110px}
 .prose{max-width:760px}
@@ -102,6 +130,7 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}foo
 @media (max-width:900px){
  .links{display:none}.hgrid{grid-template-columns:1fr;padding:96px 20px 48px}.w{padding:0 20px}nav{padding:18px 20px}
  .plates,.prin{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.vaultbox{grid-template-columns:1fr}
+ .demo{grid-template-columns:1fr}.lane{grid-template-columns:1fr}.log article{grid-template-columns:1fr;gap:6px}
  .step{grid-template-columns:56px 1fr}.st{grid-column:2;justify-self:start}section{padding:80px 0}.credit{left:20px}
 }
 @media (max-width:560px){.plates,.prin{grid-template-columns:1fr}nav .btn{display:none}.hero .art{object-position:46% 70%}}
