@@ -147,5 +147,13 @@ console.log(`${failures ? "----" : "PASS"}  the check agrees with the chain on $
 const [svc, pocket, safeBal] = r[1].calls.slice(day2.length).map((c) => Number(BigInt(c.returnData)) / 1e6);
 console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket}, Safe $${safeBal} (started with $${Number(START) / 1e6})`);
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
+// One machine-readable line for anything that reports these numbers (scenario lines vs the check comparison).
+const scenarioFailures = rows.filter(([[, expect], call]) => {
+  const ok = call.status === "0x1";
+  const data = call.returnData && call.returnData !== "0x" ? call.returnData : call.error?.data;
+  const why = data ? reason(data) : call.error?.message || "";
+  return expect === true ? !ok : ok || !why.includes(expect);
+}).length;
+console.log(`RESULT scenarios=${rows.length} passed=${rows.length - scenarioFailures} check_agreed=${agreed} block=${BigInt(head.number)}`);
 if (failures) { console.log(`\n${failures} FAILED`); process.exit(1); }
 console.log("\nALL PASS");
