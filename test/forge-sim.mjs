@@ -53,7 +53,7 @@ async function rpc(method, params, tries = 3) {
       const text = await r.text();
       let j;
       try { j = JSON.parse(text); } catch { throw Object.assign(new Error(`${method}: node said ${text.slice(0, 60)}`), { transient: true }); }
-      if (j.error) throw Object.assign(new Error(`${method}: ${JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate/i.test(JSON.stringify(j.error)) });
+      if (j.error) throw Object.assign(new Error(`${method}: ${JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate|too many/i.test(JSON.stringify(j.error)) });
       return j.result;
     } catch (e) {
       if (!e.transient || i >= tries) throw e;
@@ -181,8 +181,8 @@ console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket},
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
 // The signing page's setup plan, built and simulated by the server code against the live chain.
 const setupPlan = await planSetup({ owner: OWNER, bot: BOT, payees: [SERVICE], perPaymentUsd: 0.5, dailyUsd: 5, saltNonce: SALT + 1n });
-assert.equal(setupPlan.steps.length, 3);
-console.log(`PASS  sign page: the 3-step setup for a new Safe ${setupPlan.safe} simulates cleanly on chain before anyone signs`);
+assert.equal(setupPlan.steps.length, 4);
+console.log(`PASS  sign page: the 4-step setup for a new Safe ${setupPlan.safe} simulates cleanly on chain before anyone signs`);
 
 // One machine-readable line for anything that reports these numbers (scenario lines vs the check comparison).
 const scenarioFailures = rows.filter(([[, expect], call]) => {

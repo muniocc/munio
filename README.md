@@ -98,7 +98,8 @@ No token before a working product: Munio opens to every Grok Bot and its token g
 
 ```
 src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed until launch)
-src/mcp.js            MCP server v1: read-only tools for now (munio_status, munio_check), not served until launch
+src/mcp.js            MCP server v1 (not served until launch): munio_setup, munio_status, munio_check, munio_pay
+src/forge/sign-tx.js  signing for the Workers runtime, no dependencies: Keccak-256, secp256k1, EIP-1559 (checked against Node, OpenSSL, EIP-155)
 src/card.js           the in-chat card (MCP Apps): the Safe and the check verdict, data written as text only
 src/sign.js           the signing page (closed until launch): the owner signs setup, approvals and pause in their own wallet
 public/assets/sign.js the only script Munio serves; it hands prepared transactions to the owner's wallet, nothing else

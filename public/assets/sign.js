@@ -49,7 +49,7 @@
       var step = plan.steps[i];
       button.disabled = true;
       try {
-        var hash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: step.to, data: step.data, value: "0x0" }] });
+        var hash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: step.to, data: step.data, value: step.value || "0x0" }] });
         status("Sent. Waiting for the chain...");
         var receipt = null;
         for (var t = 0; t < 120 && !receipt; t++) {

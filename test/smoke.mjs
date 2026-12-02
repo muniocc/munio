@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { readFileSync, statSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, createECDH, createPublicKey, verify as osslVerify } from "node:crypto";
+import * as tx from "../src/forge/sign-tx.js";
 import { SEL, transferConditions, transferData } from "../src/forge/rules.js";
 import { checkPayment } from "../src/forge/check.js";
 import { TOPIC, policyFromConditions, decodeAllowance } from "../src/forge/chain.js";
@@ -147,7 +148,7 @@ pass("mcp v1: initialize, tools/list, munio_status and munio_check read rules an
 
 // 5. The in-chat card (MCP Apps resource).
 const list = (await mcp({ jsonrpc: "2.0", id: 8, method: "tools/list" })).result.tools;
-assert.ok(list.every((t) => t._meta?.ui?.resourceUri === "ui://munio/card.html"), "both tools point to the card");
+assert.ok(list.filter((t) => t.name !== "munio_setup").every((t) => t._meta?.ui?.resourceUri === "ui://munio/card.html"), "status, check and pay show the card");
 const cardRes = (await mcp({ jsonrpc: "2.0", id: 9, method: "resources/read", params: { uri: "ui://munio/card.html" } })).result.contents[0];
 assert.equal(cardRes.mimeType, "text/html;profile=mcp-app");
 assert.match(cardRes.text, /^<!doctype html>/i);
@@ -184,7 +185,9 @@ assert.equal(signed.headers.get("content-security-policy"), SIGN_CSP);
 assert.ok(SIGN_CSP.includes("script-src 'self'") && SIGN_CSP.includes("connect-src 'none'"), "only our own script, and it calls no server");
 const signHtml = await signed.text();
 const planJson = JSON.parse(signHtml.match(/<script id="plan" type="application\/json">([\s\S]*?)<\/script>/)[1]);
-assert.equal(planJson.steps.length, 3, "create Safe, add Roles, install rules");
+assert.equal(planJson.steps.length, 4, "create Safe, add Roles, install rules, give the Bot gas");
+assert.equal(planJson.steps[3].to.toLowerCase(), BOTKEY, "gas goes to the Bot's key");
+assert.equal(BigInt(planJson.steps[3].value), 300000000000000n, "0.0003 ETH");
 assert.equal(planJson.steps[0].data, createSafeCall(OWNER, 7n).data, "step 1 is exactly the Safe deployment");
 assert.equal(planJson.steps[2].to.toLowerCase(), PREDICTED_SAFE, "step 3 goes to the owner's own Safe");
 assert.ok(signHtml.includes('<script src="/assets/sign.js" defer></script>') && (signHtml.match(/<script/g) || []).length === 2, "one data block and our own script, nothing else");
@@ -193,5 +196,86 @@ assert.equal(pause.steps[0].to, PREDICTED_SAFE);
 const approve = planApprove({ owner: OWNER, safe: PREDICTED_SAFE, to: SERVICE, amountUsd: 3 });
 assert.ok(approve.steps[0].data.includes(SEL.transfer) && approve.summary[0].includes("$3.00"));
 pass("sign: closed until launch, own script only, setup plan simulated first, pause and approve go through the owner's Safe");
+
+// 7. Signing in the Workers runtime (no dependencies) against Node's keccak, OpenSSL and the EIP-155 vector.
+for (const len of [0, 1, 3, 55, 56, 135, 136, 137, 271, 272, 300]) {
+  const data = new Uint8Array(len).map((_, i) => (i * 37 + len) & 255);
+  assert.equal(tx.bytesToHex(tx.keccak256(data)), createHash("keccak-256").update(data).digest("hex"), `keccak length ${len}`);
+}
+assert.equal(tx.addressOf("0x" + "0".repeat(63) + "1"), "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf");
+const k46 = "0x" + "46".repeat(32);
+assert.equal(tx.addressOf(k46), "0x9d8a62f656a8d1615c1294fd71e9cfb3e4855a4f");
+const legacy = [9n, 20000000000n, 21000n, tx.hexToBytes("0x" + "35".repeat(20)), 10n ** 18n, new Uint8Array(0), 1n, 0n, 0n];
+const legacyDigest = tx.keccak256(tx.rlp(legacy));
+assert.equal(tx.bytesToHex(legacyDigest), "daf5a779ae972f972197303d7b574746c7ef83eadac0f2791ad23db92e4c8e53");
+const sig = await tx.signDigest(legacyDigest, tx.parseKey(k46));
+assert.equal(sig.r, 18515461264373351373200002665853028612451056578545711640558177340181847433846n, "EIP-155 r");
+assert.equal(sig.s, 46948507304638947509940763649030358759909902576025900602547168820602576006531n, "EIP-155 s");
+assert.equal(sig.rec + 37, 37, "EIP-155 v");
+const t2 = { chainId: 4663n, nonce: 3n, maxPriorityFeePerGas: 0n, maxFeePerGas: 40000000n, gas: 150000n, to: "0x" + "35".repeat(20), value: 0n, data: "0xabcdef" };
+const signedTx = await tx.signType2(t2, k46);
+assert.equal(signedTx.from, "0x9d8a62f656a8d1615c1294fd71e9cfb3e4855a4f", "sender recovers");
+// OpenSSL checks the same signature independently.
+const rawBytes = tx.hexToBytes(signedTx.raw);
+const unsigned = Buffer.concat([Buffer.from([2]), Buffer.from(tx.rlp([4663n, 3n, 0n, 40000000n, 150000n, tx.hexToBytes("0x" + "35".repeat(20)), 0n, tx.hexToBytes("0xabcdef"), []]))]);
+const ecdh = createECDH("secp256k1"); ecdh.setPrivateKey(Buffer.from("46".repeat(32), "hex"));
+const pub = ecdh.getPublicKey();
+const jwk = createPublicKey({ key: { kty: "EC", crv: "secp256k1", x: pub.subarray(1, 33).toString("base64url"), y: pub.subarray(33).toString("base64url") }, format: "jwk" });
+const tail = Buffer.from(rawBytes).subarray(Buffer.from(rawBytes).length - 66); // a0 r(32) a0 s(32)
+assert.ok(osslVerify("keccak-256", unsigned, { key: jwk, dsaEncoding: "ieee-p1363" }, Buffer.concat([tail.subarray(1, 33), tail.subarray(34, 66)])), "OpenSSL verifies the Workers signature");
+const fresh = tx.newKey();
+assert.equal(tx.addressOf(fresh.key), fresh.address, "a new key matches its address");
+pass("sign-tx: keccak = Node's on 11 lengths, EIP-155 vector exact, EIP-1559 signature verified by OpenSSL, new keys");
+
+// 8. munio_setup and munio_pay against a fake chain. The Bot's key here is the public EIP-155 test key, never a real one.
+const BOT46 = tx.addressOf(k46);
+const condsPay = transferConditions({ payees: [SERVICE, BOT46], perPaymentMax: 500000n }).map((c) => [c.parent, c.paramType, c.operator, c.compValue]);
+const scopePay = encodeParams(["bytes32", "address", "bytes4", { array: { tuple: ["uint8", "uint8", "uint8", "bytes"] } }, "uint8"], [ROLE_BOT, USDG, "0x" + SEL.transfer, condsPay, 0]);
+const sent = [];
+globalThis.fetch = async (url, init) => {
+  const { method, params } = JSON.parse(init.body);
+  const reply = (result) => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  const [call] = params;
+  if (method === "eth_getBlockByNumber") return reply({ timestamp: "0x" + now.toString(16) });
+  if (method === "eth_getCode") return reply("0x363d3d373d3d3d363d73" + ADDR.rolesMastercopy.slice(2).toLowerCase() + "5af43d82803e903d91602b57fd5bf3");
+  if (method === "eth_getLogs") return reply([{ data: scopePay, topics: [TOPIC.scopeFunction] }]);
+  if (method === "eth_getTransactionCount") return reply("0x5");
+  if (method === "eth_gasPrice") return reply("0x1318ac0");
+  if (method === "eth_estimateGas") return reply("0x249f0");
+  if (method === "eth_sendRawTransaction") { sent.push(call); return reply("0x" + tx.bytesToHex(tx.keccak256(tx.hexToBytes(call)))); }
+  if (method === "eth_getTransactionReceipt") return reply({ status: "0x1" });
+  if (method === "eth_call") {
+    const sel = call.data.slice(2, 10);
+    if (sel === SEL.getModulesPaginated) return reply(encodeParams([{ array: "address" }, "address"], [[ROLES], "0x0000000000000000000000000000000000000001"]));
+    if (sel === SEL.avatar) return reply("0x" + w(SAFE));
+    if (sel === SEL.balanceOf) return reply("0x" + w(84600000n));
+    if (sel === SEL.allowances) return reply("0x" + [5000000n, 5000000n, 86400n, 100000n, now - 3600n].map(w).join(""));
+    if (sel === SEL.getOwners) return reply(encodeParams([{ array: "address" }], [[OWNER]]));
+    if (sel === SEL.execTransactionWithRole && call.from.toLowerCase() === BOT46) return reply("0x" + w(1));
+  }
+  throw new Error(`fake chain has no answer for ${method}`);
+};
+const mcpWith = async (message, headers = {}) => (await handleMcpPost(new Request("https://munio.test/mcp", { method: "POST", headers, body: JSON.stringify(message) }))).json();
+const callPay = (args, headers) => mcpWith({ jsonrpc: "2.0", id: 20, method: "tools/call", params: { name: "munio_pay", arguments: { safe: SAFE, ...args } } }, headers);
+let out = await mcpWith({ jsonrpc: "2.0", id: 19, method: "tools/call", params: { name: "munio_setup", arguments: { owner: OWNER, payees: [SERVICE], per_payment_usd: 0.5, daily_usd: 5 } } });
+const setup = out.result.structuredContent;
+assert.equal(tx.addressOf(setup.bot_key), setup.bot_address.toLowerCase(), "setup: the key matches the address");
+assert.ok(setup.setup_link.startsWith("https://munio.cc/sign?kind=setup&owner=" + OWNER) && setup.setup_link.includes("&per=0.5&day=5"), "setup: link for the owner");
+assert.ok(!out.result.content[0].text.includes(setup.bot_key), "setup: the key is not in the text a person reads");
+out = await callPay({ to: "0x0000000000000000000000000000000000009f3c", amount_usd: 0.01 }, { authorization: "Bearer " + k46 });
+assert.equal(out.result.structuredContent.verdict, "block");
+out = await callPay({ to: SERVICE, amount_usd: 0.4 }, { authorization: "Bearer " + k46 });
+assert.equal(out.result.structuredContent.verdict, "ask");
+assert.ok(out.result.structuredContent.approve_link.includes("kind=approve&owner=" + OWNER), "ask: the owner's approval link");
+out = await callPay({ to: SERVICE, amount_usd: 0.05 });
+assert.equal(out.result.isError, true, "a pass without the Bot's key sends nothing");
+assert.equal(sent.length, 0, "nothing sent for block, ask, or a missing key");
+out = await callPay({ to: SERVICE, amount_usd: 0.05 }, { authorization: "Bearer " + k46 });
+assert.equal(out.result.structuredContent.state, "paid");
+assert.equal(sent.length, 1, "exactly one transaction sent");
+assert.equal(out.result.structuredContent.tx, "0x" + tx.bytesToHex(tx.keccak256(tx.hexToBytes(sent[0]))), "the returned hash is the sent transaction's");
+assert.ok(!JSON.stringify(out).includes(k46.slice(2)), "the key never comes back in a response");
+globalThis.fetch = realFetch;
+pass("munio_setup and munio_pay: block and ask send nothing, a pass is checked, dry-run, signed and sent once; the key never comes back");
 
 console.log("ALL PASS");

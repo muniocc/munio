@@ -12,6 +12,8 @@ const isAddr = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 const units = (usd) => BigInt(Math.round(Number(usd) * 1e6));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const last40 = (hex) => "0x" + hex.slice(-40);
+// The Bot's key pays the network fee for each payment in ETH (about 0.000005 ETH on Robinhood Chain, Dec 2026).
+export const BOT_GAS_WEI = 300000000000000n; // 0.0003 ETH
 
 // Where the Safe and its Roles module will land: asked of the chain itself by simulating the two deployments.
 async function predict(owner, saltNonce) {
@@ -48,6 +50,7 @@ export async function planSetup({ owner, bot, payees, perPaymentUsd, dailyUsd, s
       { title: "Create your Safe", to: c1.to, data: c1.data },
       { title: "Add the rules module", to: c2.to, data: c2.data },
       { title: "Install the rules (one Safe transaction)", to: install.to, data: install.data },
+      { title: "Give your Bot gas money: 0.0003 ETH, enough for about 60 payments", to: bot, data: "0x", value: "0x" + BOT_GAS_WEI.toString(16) },
     ],
   };
 }

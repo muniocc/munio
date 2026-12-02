@@ -21,7 +21,7 @@ export async function rpc(method, params, url = RPC_URL, tries = 2) {
       const text = await r.text();
       let j;
       try { j = JSON.parse(text); } catch { throw Object.assign(new Error(`${method}: node unavailable`), { transient: true }); }
-      if (j.error) throw Object.assign(new Error(`${method}: ${j.error.message || JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate/i.test(JSON.stringify(j.error)) });
+      if (j.error) throw Object.assign(new Error(`${method}: ${j.error.message || JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate|too many/i.test(JSON.stringify(j.error)) });
       return j.result;
     } catch (e) {
       if (!e.transient || i >= tries) throw e;

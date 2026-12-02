@@ -37,6 +37,7 @@ export const SEL = {
   allowances: "5e7c9fe8", // allowances(bytes32) on Roles v2: (refill, maxRefill, period, balance, timestamp)
   getModulesPaginated: "cc2f8452", // getModulesPaginated(address,uint256) on the Safe
   avatar: "5aef7de6", // avatar() on a Zodiac module
+  getOwners: "a0e67e2b", // getOwners() on the Safe
 };
 
 // Zodiac Roles v2 enums.
