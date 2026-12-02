@@ -1,0 +1,240 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cinzel;src:url(__CINZEL__) format("woff2");font-weight:400 900}
+@font-face{font-family:Tight;src:url(__TIGHT__) format("woff2");font-weight:300 800}
+@font-face{font-family:Plex;src:url(__PLEX__) format("woff2");font-weight:500}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+#stage{position:absolute;inset:0;overflow:hidden;background:#0E0C0A;color:#F6F1E7}
+#cam{position:absolute;inset:-40px;will-change:transform}
+#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+#tint{position:absolute;inset:0;background:#0E0C0A}
+#shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,12,10,0) 0%,rgba(14,12,10,.3) 55%,rgba(6,5,4,.94) 100%)}
+#scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,4,0) 35%,rgba(6,5,4,.55) 62%,rgba(6,5,4,.9) 100%)}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+#grain{mix-blend-mode:overlay}
+.layer{position:absolute;inset:0}
+.center{position:absolute;left:0;right:0;text-align:center}
+.cin{font-family:Cinzel;font-weight:500;letter-spacing:.02em}
+.tight{font-family:Tight}
+.mono{font:500 30px Plex,monospace;letter-spacing:.3em;text-transform:uppercase}
+.w{display:inline-block;will-change:transform,opacity,filter}
+#hook{top:836px;font-size:84px;white-space:nowrap;text-shadow:0 4px 40px rgba(0,0,0,.8)}
+#coinwrap{position:absolute;left:50%;top:250px;width:330px;height:330px;margin-left:-165px;perspective:1200px}
+.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD9B5,#FF8A3D 30%,#E0430E 68%,#7E1E05);display:grid;place-items:center;font-family:Cinzel;font-weight:700;color:#2A0D02;position:relative}
+.coin:after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid rgba(42,13,2,.28)}
+#coin{width:330px;height:330px;font-size:176px;padding-top:8px;box-shadow:inset 0 -8px 14px rgba(0,0,0,.35),inset 0 8px 10px rgba(255,255,255,.45),0 10px 90px rgba(255,91,31,.6)}
+#give{top:628px;font-size:116px;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+#notyour{top:790px;font-size:62px;color:#DED3C2;font-weight:400}
+.plate{position:absolute;left:0;right:0;top:250px;text-align:center;will-change:transform,opacity,filter}
+.num{font-family:Cinzel;font-weight:700;color:#FF7A35;font-size:60px;letter-spacing:.16em}
+.word{font-family:Cinzel;font-weight:600;font-size:200px;line-height:1;margin-top:6px;text-shadow:0 6px 60px rgba(0,0,0,.55)}
+.rule{width:460px;height:5px;margin:34px auto 34px;background:linear-gradient(90deg,#FF7A35,#EE4A12);transform-origin:center}
+.sub{font-family:Tight;font-size:66px;line-height:1.2;color:#EDE4D5}
+#summary{top:500px;font-size:52px;letter-spacing:.22em;color:#F6F1E7}
+#summary span{color:#FF7A35}
+#card{position:absolute;left:50%;top:110px;width:1520px;margin-left:-760px;background:rgba(22,18,15,.9);border:1.5px solid rgba(255,140,80,.2);border-radius:36px;padding:56px 72px 62px;box-shadow:0 40px 140px rgba(0,0,0,.65)}
+#cardhead{display:flex;justify-content:space-between;align-items:center;color:#B9AE9C}
+.row{display:flex;align-items:center;gap:34px;margin-top:48px;font-family:Tight;font-size:58px}
+.ico{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:700;flex:none}
+.ok{background:rgba(89,209,138,.14);color:#59D18A;border:2px solid rgba(89,209,138,.5)}
+.no{background:rgba(255,91,31,.14);color:#FF5B1F;border:2px solid rgba(255,91,31,.55)}
+.amt{font-family:Plex;font-size:56px;color:#F6F1E7;min-width:380px}
+.what{color:#DED3C2}
+.state{margin-left:auto;font:500 34px Plex;letter-spacing:.2em;text-transform:uppercase}
+.ok2{color:#59D18A}.no2{color:#FF5B1F}
+#limit{margin-top:56px}
+#limitlbl{display:flex;justify-content:space-between;color:#B9AE9C;font:500 30px Plex;letter-spacing:.24em;text-transform:uppercase}
+#bar{margin-top:18px;height:18px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#FF8A3D,#EE4A12);border-radius:10px}
+#stamp{position:absolute;left:50%;top:800px;width:1340px;margin-left:-670px;text-align:center;font-family:Cinzel;font-weight:700;font-size:104px;letter-spacing:.05em;color:#FF5B1F;border:7px solid #FF5B1F;border-radius:18px;padding:18px 0 8px;background:rgba(14,12,10,.62);text-shadow:0 0 36px rgba(255,91,31,.5);box-shadow:0 0 80px rgba(255,91,31,.3);white-space:nowrap}
+#logo{position:absolute;left:96px;top:80px;display:flex;align-items:center;gap:24px;font:600 40px Cinzel;letter-spacing:.34em}
+#logo .coin{width:78px;height:78px;font-size:40px;padding-top:4px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),inset 0 3px 4px rgba(255,255,255,.45),0 6px 30px rgba(255,91,31,.45)}
+#logo .coin:after{display:none}
+#final{top:372px;font-size:172px;line-height:1;text-shadow:0 6px 50px rgba(0,0,0,.65)}
+#final mark{background:linear-gradient(180deg,#FF7A35,#EE4A12);color:#1A0802;padding:0 .12em;border-radius:12px;display:inline-block}
+#finalsub{top:610px;font-size:64px;color:#F6F1E7;font-weight:600;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#finalmono{bottom:84px;color:#CFC4B2}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 41%,#FFF4E0 0%,#FFB070 26%,rgba(255,91,31,0) 70%);opacity:0;mix-blend-mode:screen}
+#fadeblack{position:absolute;inset:0;background:#000;opacity:1}
+</style></head>
+<body>
+<div id="stage">
+  <div id="cam"><img id="art" src="__ART__"></div>
+  <div id="tint"></div>
+  <div id="shade"></div>
+  <div id="scrim"></div>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+
+  <div class="layer" id="s1"><div class="center cin" id="hook"></div></div>
+
+  <div class="layer" id="s2">
+    <div id="coinwrap"><div class="coin" id="coin">M</div></div>
+    <div class="center cin" id="give"></div>
+    <div class="center tight" id="notyour"></div>
+  </div>
+
+  <div class="layer" id="s3">
+    <div class="plate" id="p0"><div class="num">I</div><div class="word">Safe</div><div class="rule"></div><div class="sub">A Safe you own. Only you withdraw.</div></div>
+    <div class="plate" id="p1"><div class="num">II</div><div class="word">Rules</div><div class="rule"></div><div class="sub">A spending limit the chain enforces.</div></div>
+    <div class="plate" id="p2"><div class="num">III</div><div class="word">Check</div><div class="rule"></div><div class="sub">No self-approval. Every payment checked.</div></div>
+    <div class="plate" id="p3"><div class="num">IV</div><div class="word">Proof</div><div class="rule"></div><div class="sub">Open code. Numbers you can verify onchain.</div></div>
+    <div class="center cin" id="summary">Safe <span>·</span> Rules <span>·</span> Check <span>·</span> Proof</div>
+  </div>
+
+  <div class="layer" id="s4">
+    <div id="card">
+      <div id="cardhead"><span class="mono">Your Grok Bot · Today</span><span class="mono" style="color:#FF7A35">Munio check</span></div>
+      <div class="row" id="rowA"><div class="ico ok">&#10003;</div><div class="amt">0.40 USDG</div><div class="what">token safety check</div><div class="state ok2">Approved</div></div>
+      <div class="row" id="rowB"><div class="ico no">&#10005;</div><div class="amt">500 USDG</div><div class="what">unknown address</div><div class="state no2">Blocked</div></div>
+      <div id="limit"><div id="limitlbl"><span>Daily limit</span><span id="limtxt">$0.00 / $5.00</span></div><div id="bar"><div id="fill"></div></div></div>
+    </div>
+    <div id="stamp">Refused by the chain</div>
+  </div>
+
+  <div class="layer" id="s5">
+    <div id="logo"><div class="coin">M</div>MUNIO</div>
+    <div class="center cin" id="final">Fortify your <mark id="botmark">Bot</mark></div>
+    <div class="center tight" id="finalsub">Money, not your card or your keys.</div>
+    <div class="center mono" id="finalmono">Robinhood Chain &nbsp;·&nbsp; munio.cc</div>
+  </div>
+
+  <div id="flash"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div id="fadeblack"></div>
+</div>
+<script>
+const W=1920,H=1080,FPS=30,END=20.0;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3);
+const eIn=x=>x*x*x;
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function splitWords(el,text){el.innerHTML=text.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');return [...el.querySelectorAll('.w')]}
+const hookW=splitWords($('hook'),'Your Grok Bot can spend money now.');
+const giveW=splitWords($('give'),'Give it money.');
+const notW=splitWords($('notyour'),'Not your card. Not your keys.');
+function revealWords(ws,t,start,step,dur){ws.forEach((w,i)=>{const x=eOut(seg(t,start+i*step,start+i*step+dur));w.style.opacity=x;w.style.transform=`translateY(${(1-x)*30}px)`;w.style.filter=`blur(${(1-x)*12}px)`})}
+function setEl(el,o,blur=0,ty=0,sc=1){el.style.opacity=o;el.style.filter=blur>0.05?`blur(${blur}px)`:'none';el.style.transform=`translateY(${ty}px) scale(${sc})`}
+
+// embers and sparks (seeded, so every render is identical)
+const R=rng(7);
+const embers=[...Array(160)].map(()=>({x:R()*W,y0:R()*H,sp:40+R()*130,amp:10+R()*45,f:.3+R()*1.2,ph:R()*6.28,r:1+R()*2.8,b:.35+R()*.65,fl:3+R()*9}));
+const R2=rng(11);
+const STRIKE=3.4, SX=W/2, SY=415;
+const sparks=[...Array(220)].map(()=>{const a=R2()*Math.PI*2;const up=R2()<.65;const ang=up?(-Math.PI/2+(R2()-.5)*2.6):a;const v=250+Math.pow(R2(),.7)*1400;const r0=R2()*28;return{x0:Math.cos(a)*r0,y0:Math.sin(a)*r0,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,life:.35+R2()*1.05,w:.8+R2()*2.4,hot:R2()}});
+const fx=$('fx'),g=fx.getContext('2d');
+function drawFX(t,emberAmt){
+  g.clearRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  for(const e of embers){
+    const y=((e.y0-e.sp*t)%H+H)%H, x=e.x+Math.sin(t*e.f+e.ph)*e.amp;
+    const fl=.6+.4*Math.sin(t*e.fl+e.ph*3);
+    const a=emberAmt*e.b*fl*(0.3+0.7*(y/H));
+    if(a<=0.01)continue;
+    const rr=e.r*3.4, gr=g.createRadialGradient(x,y,0,x,y,rr);
+    gr.addColorStop(0,`rgba(255,214,160,${a})`);gr.addColorStop(.35,`rgba(255,122,42,${a*.55})`);gr.addColorStop(1,'rgba(255,80,20,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,6.283);g.fill();
+  }
+  const dt=t-STRIKE;
+  if(dt>=0&&dt<1.6){
+    // hot core
+    const core=Math.max(0,1-dt/.45);
+    if(core>0){const gr=g.createRadialGradient(SX,SY,0,SX,SY,260);gr.addColorStop(0,`rgba(255,240,210,${core})`);gr.addColorStop(.3,`rgba(255,150,60,${core*.6})`);gr.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=gr;g.beginPath();g.arc(SX,SY,260,0,6.283);g.fill()}
+    for(const s of sparks){
+      if(dt>s.life)continue;
+      const k=1-dt/s.life, d0=Math.max(0,dt-0.03);
+      const x=SX+s.x0+s.vx*dt, y=SY+s.y0+s.vy*dt+1100*dt*dt;
+      const px=SX+s.x0+s.vx*d0, py=SY+s.y0+s.vy*d0+1100*d0*d0;
+      g.strokeStyle=`rgba(255,${Math.round(150+100*k*s.hot)},${Math.round(70*k)},${Math.min(1,k*1.2)})`;
+      g.lineWidth=s.w*k+0.5;g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();
+    }
+  }
+  g.globalCompositeOperation='source-over';
+}
+const gc=$('grain'),gg=gc.getContext('2d');
+const tiles=[];
+for(let k=0;k<8;k++){const c=document.createElement('canvas');c.width=960;c.height=540;const cx=c.getContext('2d');const id=cx.createImageData(960,540);const Rg=rng(100+k);for(let i=0;i<id.data.length;i+=4){const v=Math.floor(128+(Rg()-.5)*110);id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}cx.putImageData(id,0,0);tiles.push(c)}
+
+const PL=[6.55,7.75,8.95,10.15]; // plate start times, 1.2 s each
+
+window.renderAt=function(t){
+  const f=Math.round(t*FPS);
+  // ---------- painting / camera ----------
+  let artO=lerp(0,.92,eOut(seg(t,.15,2.2))), artBlur=0, artScale=lerp(1.18,1.1,eIO(seg(t,0,STRIKE))), bright=1+.3*eIn(seg(t,3.0,STRIKE)), tint=lerp(1,.06,eOut(seg(t,.15,2.4))), scrim=1;
+  if(t>=STRIKE){const d=eOut(seg(t,STRIKE,STRIKE+1));artO=lerp(.92,.3,d);artBlur=lerp(0,8,d);tint=lerp(.06,.35,d);artScale=lerp(1.1,1.13,seg(t,STRIKE,6.5));bright=lerp(1.7,1,eOut(seg(t,STRIKE,STRIKE+.7)));scrim=lerp(1,.4,d)}
+  if(t>=6.1){const d=eIO(seg(t,6.1,6.6));artO=lerp(.3,.15,d);artBlur=lerp(8,16,d);tint=lerp(.35,.45,d);artScale=1.13+.02*seg(t,6.1,15.5);scrim=lerp(.4,.2,d)}
+  if(t>=15.5){const d=eOut(seg(t,15.5,16.7));artO=lerp(.15,.85,d);artBlur=lerp(16,0,d);tint=lerp(.45,.1,d);artScale=lerp(1.15,1.05,eIO(seg(t,15.5,END)));scrim=lerp(.2,.85,d)}
+  const flick=1+.035*Math.sin(t*13.1)+.025*Math.sin(t*7.7+1.3);
+  let sh=0; if(t>=STRIKE&&t<STRIKE+.4)sh=20*(1-seg(t,STRIKE,STRIKE+.4)); if(t>=14.0&&t<14.32)sh=13*(1-seg(t,14.0,14.32));
+  const sx=sh*Math.sin(f*2.7), sy=sh*Math.cos(f*3.3);
+  $('cam').style.transform=`translate(${sx}px,${sy}px) scale(${artScale})`;
+  $('art').style.opacity=artO; $('art').style.filter=`blur(${artBlur}px) brightness(${bright*flick}) saturate(1.08) contrast(1.05)`;
+  $('tint').style.opacity=tint; $('scrim').style.opacity=scrim;
+  // ---------- fx ----------
+  let ember=eOut(seg(t,0,1.2)); if(t>6.1&&t<15.5)ember=lerp(1,.35,seg(t,6.1,6.8)); if(t>=15.5)ember=lerp(.35,1,seg(t,15.5,16.5));
+  drawFX(t,ember);
+  let fl=0; if(t>=STRIKE)fl=1-eOut(seg(t,STRIKE,STRIKE+.45)); if(t>=14.0&&t<14.45)fl=.4*(1-eOut(seg(t,14.0,14.45)));
+  $('flash').style.opacity=fl;
+  // ---------- scene 1: hook ----------
+  $('s1').style.display=t<STRIKE?'block':'none';
+  if(t<STRIKE){revealWords(hookW,t,.85,.15,.6);const o=eIn(seg(t,2.95,3.35));$('s1').style.opacity=1-o;$('s1').style.filter=o>0?`blur(${o*14}px)`:'none'}
+  // ---------- scene 2: the coin ----------
+  const s2=t>=STRIKE&&t<6.6; $('s2').style.display=s2?'block':'none';
+  if(s2){
+    const c=seg(t,STRIKE+.02,STRIKE+.85), out=eIn(seg(t,6.05,6.5));
+    $('coin').style.transform=`rotateY(${lerp(84,0,eOut(c))}deg) scale(${lerp(.35,1,eBack(c))*(1-out*.2)})`;
+    $('coin').style.opacity=clamp(c*3)*(1-out);
+    $('coin').style.filter=`brightness(${1+1.5*(1-eOut(seg(t,STRIKE,STRIKE+1.1)))})`;
+    revealWords(giveW,t,4.35,.16,.6); revealWords(notW,t,5.0,.1,.55);
+    $('give').style.opacity=1-out; $('notyour').style.opacity=1-out;
+    $('s2').style.filter=out>0?`blur(${out*12}px)`:'none';
+  }
+  // ---------- scene 3: four plates, one at a time ----------
+  const s3=t>=6.4&&t<12.4; $('s3').style.display=s3?'block':'none';
+  if(s3){
+    for(let i=0;i<4;i++){
+      const t0=PL[i], x=seg(t,t0,t0+.34), out=eIn(seg(t,t0+1.0,t0+1.2));
+      const p=$('p'+i); p.style.display=(t>=t0-.05&&t<t0+1.25)?'block':'none';
+      p.style.opacity=clamp(x*2.4)*(1-out);
+      p.style.transform=`scale(${lerp(1.16,1,eOut(x))*(1-out*.04)})`;
+      p.style.filter=`blur(${(1-eOut(x))*12+out*10}px)`;
+      p.querySelector('.rule').style.transform=`scaleX(${eOut(seg(t,t0+.15,t0+.6))})`;
+      const sub=p.querySelector('.sub'),sx2=eOut(seg(t,t0+.22,t0+.62)); sub.style.opacity=sx2; sub.style.transform=`translateY(${(1-sx2)*16}px)`;
+    }
+    const sm=eOut(seg(t,11.38,11.75)), smo=eIn(seg(t,12.0,12.35));
+    setEl($('summary'),sm*(1-smo),(1-sm)*10+smo*10,0,lerp(1.08,1,sm));
+  }
+  // ---------- scene 4: the check card ----------
+  const s4=t>=12.3&&t<15.7; $('s4').style.display=s4?'block':'none';
+  if(s4){
+    const inn=eOut(seg(t,12.35,12.8)), out=eIn(seg(t,15.15,15.55));
+    const card=$('card'); card.style.opacity=inn*(1-out); card.style.transform=`translateY(${(1-inn)*50-out*20}px)`; card.style.filter=(inn<1||out>0)?`blur(${(1-inn)*8+out*10}px)`:'none';
+    const a=eOut(seg(t,12.75,13.1)); $('rowA').style.opacity=a; $('rowA').style.transform=`translateX(${(1-a)*-34}px)`;
+    const lf=eIO(seg(t,13.0,13.6)); $('fill').style.width=(lf*62)+'%'; $('limtxt').textContent='$'+(lf*3.10).toFixed(2)+' / $5.00';
+    const b=eOut(seg(t,13.45,13.8)); $('rowB').style.opacity=b; $('rowB').style.transform=`translateX(${(1-b)*-34}px)`;
+    const st=seg(t,13.98,14.14), stamp=$('stamp');
+    stamp.style.opacity=(t>=13.98?clamp(st*3):0)*(1-out);
+    stamp.style.transform=`rotate(${lerp(-13,-5,eOut(st))}deg) scale(${lerp(2.2,1,eOut(st))})`;
+  }
+  // ---------- scene 5: the seal ----------
+  const s5=t>=15.45; $('s5').style.display=s5?'block':'none';
+  if(s5){
+    const a=eOut(seg(t,15.7,16.9));
+    const fin=$('final'); fin.style.opacity=a; fin.style.letterSpacing=lerp(.3,.02,eOut(seg(t,15.7,17.1)))+'em'; fin.style.filter=a<1?`blur(${(1-a)*12}px)`:'none';
+    const m=seg(t,16.5,16.82); $('botmark').style.transform=`scale(${lerp(.55,1,eBack(m))})`; $('botmark').style.opacity=clamp(m*3);
+    const sb=eOut(seg(t,16.95,17.5)); setEl($('finalsub'),sb,(1-sb)*8,(1-sb)*18);
+    const mo=eOut(seg(t,17.25,17.8)); setEl($('finalmono'),mo,0,(1-mo)*10);
+    const lg=eOut(seg(t,17.35,17.9)); setEl($('logo'),lg,0,(1-lg)*-12);
+  }
+  $('fadeblack').style.opacity=Math.max(1-eOut(seg(t,0,.5)), eIn(seg(t,END-.55,END)));
+  gg.drawImage(tiles[f%8],0,0); $('grain').style.opacity=.4;
+};
+window.renderAt(0);
+</script>
+</body></html>

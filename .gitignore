@@ -5,3 +5,9 @@ node_modules/
 
 # The pinned video stays on this machine (too large for git); its source lives in brand/video/.
 brand/*.mp4
+# Render outputs: generated, large, or both.
+brand/video/page.html
+brand/video/stills/
+brand/video/frames/
+brand/video/*.wav
+brand/posts/**/*.png
