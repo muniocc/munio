@@ -67,6 +67,12 @@ Checked on Robinhood Chain (chain id 4663) on 2 Dec 2026: the deployed code is b
 - Some services take payment by signature (x402 "exact"), not by a plain transfer. Those payments come from a small spending pocket that the Safe refills up to the daily limit. The on-chain rules cap the pocket, not each payee inside it. A session-key module can close this gap later.
 - The check runs on Munio's server, so it only sees payments made through Munio. The on-chain rules apply to every payment.
 
+## Proof
+
+<p align="center"><img src="docs/assets/proof.jpg" alt="Don't trust us. Check." width="100%"></p>
+
+Don't trust us, check. The code is here under the MIT license, the contracts above are on the chain with the same code as on Ethereum, and every step that shipped is in the [ship log](https://munio.cc/log), each with a link.
+
 ## Roadmap
 
 <p align="center"><img src="docs/assets/roadmap.jpg" alt="No token before a working product." width="100%"></p>
