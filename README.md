@@ -101,7 +101,7 @@ src/worker.js         Cloudflare Worker entry: site pages, /health, /mcp (closed
 src/site/             pages, all product copy in one file, one stylesheet (CSS only, no scripts)
 public/               static files: painting, fonts and their licenses, favicon, link preview
 brand/                brand images and the HTML templates that render them
-src/forge/            rule builders: Safe, Zodiac Roles v2 module, the Bot's role (calldata only, nothing signs)
+src/forge/            rule builders (Safe, Zodiac Roles v2 module, the Bot's role; calldata only, nothing signs) and the payment check
 test/smoke.mjs        site, route and rule-builder tests: no network, no real keys
 test/forge-sim.mjs    the rule set simulated on Robinhood Chain (eth_simulateV1): no keys, no funds
 ```

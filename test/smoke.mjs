@@ -4,6 +4,7 @@ import worker from "../src/worker.js";
 import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { SEL, transferConditions, transferData } from "../src/forge/rules.js";
+import { checkPayment } from "../src/forge/check.js";
 
 function pass(label) {
   console.log(`PASS ${label}`);
@@ -72,5 +73,19 @@ assert.deepEqual(tree.map((c) => [c.parent, c.paramType, c.operator]), [[0, 5, 5
 assert.equal(BigInt(tree[5].compValue), 500001n, "per-payment cap is inclusive");
 assert.equal(transferData("0x000000000000000000000000000000000005e7c1", 1n), "0xa9059cbb" + "5e7c1".padStart(64, "0") + "1".padStart(64, "0"), "transfer calldata");
 pass("forge: 16 selectors, condition tree, calldata");
+
+// 3. The check (offline). Same policy as the site: approved payees, $0.50 per payment, $5.00 per day.
+const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+const SERVICE = "0x000000000000000000000000000000000005e7c1";
+const policy = { payees: [SERVICE], perPaymentMax: 500000n, dailyLimit: 5000000n };
+let v = checkPayment({ token: USDG, to: SERVICE, amount: 10000n }, policy, { spent: 0n });
+assert.equal(v.verdict, "pass");
+assert.deepEqual(v.checks.map((c) => c.label), ["Payee on your list", "Within $0.50 per payment", "Inside today's limit"], "same lines as the site's demo");
+assert.equal(checkPayment({ token: USDG, to: "0x0000000000000000000000000000000000009f3c", amount: 500000000n }, policy).verdict, "block", "unknown payee is blocked");
+assert.equal(checkPayment({ token: USDG, to: SERVICE, amount: 3000000n }, policy).verdict, "ask", "above the line asks the owner");
+assert.equal(checkPayment({ token: USDG, to: SERVICE, amount: 500000n }, policy, { spent: 4900000n }).verdict, "ask", "past today's limit asks the owner");
+assert.equal(checkPayment({ token: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73", to: SERVICE, amount: 10000n }, policy).verdict, "block", "only USDG");
+assert.equal(checkPayment({ token: USDG, to: SERVICE, amount: 400000n, listedPrice: 10000n }, policy).verdict, "ask", "40x the listed price asks");
+pass("check: pass, ask above the line, ask past the day, block unknown payee, block other tokens, ask on price");
 
 console.log("ALL PASS");

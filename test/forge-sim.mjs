@@ -9,6 +9,7 @@ import {
   ADDR, SEL, ROLE_BOT, ALLOWANCE_DAILY, createSafeCall, deployRolesCall, ruleSetCalls, multiSendData,
   execByOwnerCall, transferData, approveData, botCall, transferConditions,
 } from "../src/forge/rules.js";
+import { checkPayment } from "../src/forge/check.js";
 
 const RPC = process.env.RPC || "https://rpc.mainnet.chain.robinhood.com";
 const keccak = (s) => createHash("keccak-256").update(s).digest("hex");
@@ -97,19 +98,19 @@ const steps = [
   ["owner creates the Safe", true, c1],
   ["owner adds the Roles module", true, c2],
   ["owner installs the rules (one Safe transaction)", true, install],
-  ["Bot pays an approved service $0.40", true, pay(SERVICE, 0.4)],
-  ["Bot pays an address nobody approved $0.10", "OrViolation", pay(STRANGER, 0.1)],
-  ["Bot pays an approved service $0.60 (cap is $0.50)", "ParameterGreaterThanAllowed", pay(SERVICE, 0.6)],
+  ["Bot pays an approved service $0.40", true, pay(SERVICE, 0.4), { to: SERVICE, x: 0.4 }],
+  ["Bot pays an address nobody approved $0.10", "OrViolation", pay(STRANGER, 0.1), { to: STRANGER, x: 0.1 }],
+  ["Bot pays an approved service $0.60 (cap is $0.50)", "ParameterGreaterThanAllowed", pay(SERVICE, 0.6), { to: SERVICE, x: 0.6 }],
   ["Bot tries approve() instead of transfer()", "FunctionNotAllowed", { from: BOT, ...botCall(ROLES, ADDR.usdg, approveData(STRANGER, usd(1))) }],
-  ["Bot refills its own pocket $0.50", true, pay(BOT, 0.5)],
-  ...Array.from({ length: 8 }, (_, i) => [`Bot pays $0.50 (#${i + 1} of 8, spent ${(0.9 + 0.5 * (i + 1)).toFixed(2)})`, true, pay(SERVICE, 0.5)]),
-  ["Bot pays $0.50 more: $5.40 would pass the $5.00 day", "AllowanceExceeded", pay(SERVICE, 0.5)],
+  ["Bot refills its own pocket $0.50", true, pay(BOT, 0.5), { to: BOT, x: 0.5 }],
+  ...Array.from({ length: 8 }, (_, i) => [`Bot pays $0.50 (#${i + 1} of 8, spent ${(0.9 + 0.5 * (i + 1)).toFixed(2)})`, true, pay(SERVICE, 0.5), { to: SERVICE, x: 0.5 }]),
+  ["Bot pays $0.50 more: $5.40 would pass the $5.00 day", "AllowanceExceeded", pay(SERVICE, 0.5), { to: SERVICE, x: 0.5 }],
   ["Bot tries to change its own rules", "OwnableUnauthorizedAccount", { from: BOT, to: ROLES, data: ruleSetCalls(rules)[3].data }],
   ["Bot tries to move money as if it owned the Safe", "GS026", { from: BOT, ...execByOwnerCall({ safe: SAFE, owner: BOT, to: ADDR.usdg, data: transferData(STRANGER, usd(1)) }) }],
   ["owner withdraws $10 from the Safe", true, { from: OWNER, ...execByOwnerCall({ safe: SAFE, owner: OWNER, to: ADDR.usdg, data: transferData(OWNER, usd(10)) }) }],
 ];
 const nextDay = midnight + 86400 + 60;
-const day2 = [["Next day after 00:00 UTC: Bot pays $0.50 again", true, pay(SERVICE, 0.5)]];
+const day2 = [["Next day after 00:00 UTC: Bot pays $0.50 again", true, pay(SERVICE, 0.5), { to: SERVICE, x: 0.5 }]];
 const views = [SERVICE, BOT, SAFE].map((a) => ({ from: OWNER, to: ADDR.usdg, data: encodeCall(SEL.balanceOf, ["address"], [a]) }));
 
 r = await simulate([
@@ -128,6 +129,21 @@ for (const [[label, expect], call] of rows) {
   if (!pass) failures++;
   console.log(`${pass ? "PASS" : "FAIL"}  ${label}: ${ok ? "went through" : "refused, " + why}`);
 }
+// The check and the chain agree: what the check lets through, the chain accepts; what it holds back, the chain refuses.
+const policy = { payees: rules.payees, perPaymentMax: rules.perPaymentMax, dailyLimit: rules.dailyLimit };
+let agreed = 0;
+for (const [list, results] of [[steps, r[0].calls], [day2, r[1].calls]]) {
+  let spent = 0n; // a new day starts at zero
+  list.forEach(([label, , , p], i) => {
+    if (!p) return;
+    const { verdict } = checkPayment({ token: ADDR.usdg, to: p.to, amount: usd(p.x) }, policy, { spent });
+    const accepted = results[i].status === "0x1";
+    if ((verdict === "pass") === accepted) agreed++;
+    else { failures++; console.log(`FAIL  check says ${verdict}, chain ${accepted ? "accepted" : "refused"}: ${label}`); }
+    if (accepted) spent += usd(p.x);
+  });
+}
+console.log(`${failures ? "----" : "PASS"}  the check agrees with the chain on ${agreed} Bot payments`);
 const [svc, pocket, safeBal] = r[1].calls.slice(day2.length).map((c) => Number(BigInt(c.returnData)) / 1e6);
 console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket}, Safe $${safeBal} (started with $${Number(START) / 1e6})`);
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
