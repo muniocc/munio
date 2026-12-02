@@ -1,0 +1,15 @@
+name: Idea
+description: Something that would make Munio more useful for Grok Bot owners.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard today when your Bot spends money?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea

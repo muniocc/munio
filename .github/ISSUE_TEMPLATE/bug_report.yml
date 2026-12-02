@@ -1,0 +1,24 @@
+name: Bug report
+description: Something on munio.cc or in this code does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Not for security problems. Use private reporting for those.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+  - type: input
+    id: where
+    attributes:
+      label: Page or file
+      placeholder: https://munio.cc/... or src/...
