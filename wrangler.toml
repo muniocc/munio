@@ -1,0 +1,13 @@
+name = "munio"
+main = "src/worker.js"
+compatibility_date = "2026-06-01"
+# Workers Free plan: 100,000 requests a day, no monthly cost. No KV, no Durable Objects, no secrets needed.
+# Public address: munio.cc (Custom Domain; Cloudflare creates the DNS record and certificate on deploy).
+# The parking A record and the www CNAME left by Namecheap must be removed first. www redirects to the apex in the Worker.
+workers_dev = true
+[[routes]]
+pattern = "munio.cc"
+custom_domain = true
+[[routes]]
+pattern = "www.munio.cc"
+custom_domain = true
