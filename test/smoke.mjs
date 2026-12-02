@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { UI_URI, UI_MIME } from "../src/config.js";
-import { setupMessage } from "../src/site/copy.js";
+import { readFileSync, statSync } from "node:fs";
 
 const GOOD = "rk_test_good_0000";
 const LIMIT = "rk_test_limit_0000";
@@ -158,23 +158,26 @@ assert.equal((await res.json()).ok, true);
 res = await worker.fetch(new Request("https://munio.test/"));
 let page = await res.text();
 assert.equal(res.status, 200);
-assert.match(page, /Equip your Bot/);
-assert.ok(res.headers.get("content-security-policy").includes("default-src 'none'"), "home must send a strict CSP");
+assert.match(page, /Fortify<br>your <mark>Bot<\/mark>/);
+assert.match(page, /Not live yet/, "the home page says the product is not live yet");
+const csp = res.headers.get("content-security-policy");
+assert.ok(csp.includes("default-src 'none'") && csp.includes("font-src 'self'") && csp.includes("img-src 'self' data:"), "home must send a strict CSP");
 assert.ok(!/<script/i.test(page), "site pages carry no scripts");
-assert.ok(!/https?:\/\/(?!raeto\.cc|x\.com|munio\.test)[a-z0-9.-]+\//i.test(page.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, "")), "no outside resources or links except raeto.cc and x.com");
-res = await worker.fetch(new Request("https://munio.test/start"));
-page = await res.text();
-assert.ok(page.includes("grokbot://app/v1/prompt?text="));
-const sentence = setupMessage("https://munio.test");
-assert.ok(sentence.length <= 1000, `setup message is ${sentence.length} characters`);
-assert.ok(sentence.includes("https://munio.test/mcp") && sentence.includes("${RAETO_AGENT_KEY}"));
-for (const path of ["/safety", "/privacy", "/terms", "/favicon.svg", "/og.png", "/apple-touch-icon.png", "/robots.txt", "/.well-known/security.txt"]) {
+assert.ok(
+  !/https?:\/\/(?!x\.com|munio\.test|robinhoodchain\.blockscout\.com)[a-z0-9.-]+\//i.test(page),
+  "no outside resources; links only to x.com and the chain explorer",
+);
+for (const path of ["/start", "/safety", "/privacy", "/terms", "/robots.txt", "/.well-known/security.txt"]) {
   res = await worker.fetch(new Request(`https://munio.test${path}`));
   assert.equal(res.status, 200, path);
 }
-res = await worker.fetch(new Request("https://munio.test/og.png"));
-const png = new Uint8Array(await res.arrayBuffer());
-assert.deepEqual([...png.slice(0, 4)], [0x89, 0x50, 0x4e, 0x47], "og.png is a PNG");
+// Every file a page points to must exist in public/ (served as static assets, before the Worker runs).
+const refs = new Set([...page.matchAll(/(?:src|href|srcset)="(\/(?:assets\/[^"]+|[a-z-]+\.png))"/g)].map((m) => m[1]));
+for (const ref of refs) assert.ok(statSync(new URL(`../public${ref}`, import.meta.url)).size > 0, `missing public${ref}`);
+for (const f of ["og.png", "favicon.png", "apple-touch-icon.png"]) {
+  const png = readFileSync(new URL(`../public/${f}`, import.meta.url));
+  assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${f} is a PNG`);
+}
 res = await worker.fetch(new Request("https://munio.test/nope"));
 assert.equal(res.status, 404);
 res = await worker.fetch(new Request("https://www.munio.cc/start"));
@@ -183,8 +186,8 @@ assert.equal(res.headers.get("location"), "https://munio.cc/start");
 const all = [];
 for (const path of ["/", "/start", "/safety", "/privacy", "/terms"]) all.push(await (await worker.fetch(new Request(`https://munio.test${path}`))).text());
 const joined = all.join("\n");
-const odd = [...new Set(joined.match(/[^\x00-\x7F]/g) || [])].filter((c) => !"≈·…".includes(c));
+const odd = [...new Set(joined.match(/[^\x00-\x7F]/g) || [])].filter((c) => !"≈·…≤→✓●".includes(c));
 assert.deepEqual(odd, [], "public pages are plain English text");
-pass(`site: 5 pages, strict CSP, no scripts, assets, 404, www redirect, plain English text (setup message ${sentence.length} characters)`);
+pass(`site: 5 pages, strict CSP, no scripts, ${refs.size} static files present, 404, www redirect, plain English text`);
 
 console.log("ALL PASS");

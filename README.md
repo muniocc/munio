@@ -1,14 +1,16 @@
 # Munio
 
-A spending wallet of its own for a Grok Bot. The owner tops it up and sets a daily limit. The Bot pays a few cents per job from it, never sees the owner's card, and cannot raise the limit or withdraw. A wallet card shows inside the Grok Bot chat.
+Fortify your Bot. Munio gives a Grok Bot a vault its owner controls on Robinhood Chain: the Bot can spend inside rules the chain enforces (who it may pay, how much per payment, how much per day), it can't withdraw, and a separate check looks at each payment that goes through Munio. Cards inside the Grok Bot chat show the vault and ask the owner when a payment is above the line.
 
-Munio builds things for Grok Bot owners. This is the first one. Status: v0, 2 Dec 2026. Live at https://munio.cc (site) and https://munio.cc/mcp (server). Not yet tested inside a real Grok Bot or with a real wallet key. Never put "Grok" or "Bot" in the public name.
+Status, 2 Dec 2026: **Phase I (Forge) in progress.** The site at https://munio.cc describes v1 and says it is not live yet. The server in `src/` is still v0: a remote MCP server on Raeto rails (below), kept running but not linked from the site. Never put "Grok" or "Bot" in the public name.
+
+v1 plan: a Safe 1.4.1 vault owned by the Bot's owner, a Zodiac Roles v2 role for the Bot's limited key (allowed payees, per-payment and daily limits, no withdraw), a small refillable pocket for services that take x402 signatures, and a check before payments. Both contracts are already deployed on Robinhood Chain (chain id 4663) with the same bytecode as on Ethereum mainnet; Munio writes no new contracts and holds no funds.
+
+Site: `src/site/` (pages, copy, one stylesheet). Static files are in `public/` (images, fonts and their licenses, favicon, link preview) and are served by Workers static assets. Brand images are in `brand/`, with the HTML templates that render them in `brand/templates/`. The hero painting is "An Iron Forge" by Joseph Wright of Derby (1772), public domain, from Wikimedia Commons. Fonts: Cinzel, Inter, Inter Tight, IBM Plex Mono (SIL Open Font License).
 
 ![Wallet card, demo data](docs/wallet-card-demo.png)
 
-Brand files (logo, avatar, banner, link preview) are in `brand/`; the site embeds them through `src/site/assets.js` (regenerate that file when a brand file changes). Site copy that describes the product lives in `src/site/copy.js`.
-
-## How it works
+## v0 server: how it works
 
 - A remote MCP server (Streamable HTTP, stateless, plain JSON) on Cloudflare Workers, Free plan: no monthly cost.
 - Account rail: Raeto (raeto.cc). The owner creates an agent wallet with a daily limit on Raeto and gives the Bot its agent key. Raeto enforces the limit on its side: the agent key "can't change its policy, unpause itself or move credits out".

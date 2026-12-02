@@ -1,14 +1,13 @@
 import { CSS } from "./style.js";
-import { BRAND, HOW, PRICES, SAFETY, FAQ, setupMessage } from "./copy.js";
-import { FAVICON_SVG, WORDMARK_SVG, OG_PNG_B64, APPLE_TOUCH_PNG_B64 } from "./assets.js";
+import { BRAND, BUILT_ON, LAYERS, RULES, PRINCIPLES, ROADMAP, FAQ } from "./copy.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Static pages: no scripts, no cookies, no outside requests.
+// Static pages: no scripts, no cookies, no outside requests. Fonts and images come from /assets on this site.
 export const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
@@ -18,17 +17,29 @@ export const SECURITY_HEADERS = {
 
 const NAV = [
   ["/#how", "How it works"],
+  ["/#vault", "Open Vault"],
+  ["/#road", "Roadmap"],
   ["/safety", "Safety"],
-  ["/start", "Start"],
 ];
 
-function layout({ title, description, path, origin, body }) {
-  const fullTitle = title ? `${title} · ${BRAND.name}` : `${BRAND.name}: ${BRAND.tagline}`;
-  const url = `${origin}${path}`;
+const ART = `<picture><source media="(max-width:700px)" srcset="/assets/forge-1000.jpg"><img class="art" src="/assets/forge-1920.jpg" alt="" width="1920" height="1763"></picture>`;
+
+function topBar(path, solid) {
   const nav = NAV.map(([href, label]) => {
     const current = href === path ? ' aria-current="page"' : "";
     return `<a href="${href}"${current}>${esc(label)}</a>`;
   }).join("");
+  return `<header class="top${solid ? " solid" : ""}"><nav><a class="logo" href="/" aria-label="${esc(BRAND.name)} home"><span class="coin">M</span>MUNIO</a><div class="links mono">${nav}</div><a class="btn glass" href="${esc(BRAND.x)}">Follow ${esc(BRAND.xHandle)}</a></nav></header>`;
+}
+
+function footer() {
+  return `<div class="notice"><div class="w">${esc(BRAND.safetyLine)}</div></div>
+<footer><div class="w"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>`;
+}
+
+function layout({ title, description, path, origin, body, solid = true }) {
+  const fullTitle = title ? `${title} · ${BRAND.name}` : `${BRAND.name}: ${BRAND.tagline}`;
+  const url = `${origin}${path}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -36,9 +47,10 @@ function layout({ title, description, path, origin, body }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#0D0F12">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E0C0A">
+<link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(BRAND.name)}">
@@ -51,139 +63,205 @@ function layout({ title, description, path, origin, body }) {
 <style>${CSS}</style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="${esc(BRAND.name)} home">${WORDMARK_SVG}</a><nav>${nav}</nav></div></header>
+${topBar(path, solid)}
 ${body}
-<footer><div class="wrap"><div><a href="${esc(BRAND.x)}">X ${esc(BRAND.xHandle)}</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a></div><div>${esc(BRAND.disclaimer)}</div></div></footer>
+${footer()}
 </body>
 </html>`;
 }
 
 function home(origin) {
-  const how = HOW.map(
-    (h, i) => `<div class="card"><div class="n">0${i + 1}</div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div>`,
+  const layers = LAYERS.map(
+    (l) =>
+      `<div class="plate"><div class="num">${esc(l.n)}</div><h3>${esc(l.title)}</h3><div class="k mono">${esc(l.kicker)}</div><p>${esc(l.text)}</p></div>`,
   ).join("");
-  const prices = PRICES.map(
-    (p) => `<tr><td>${esc(p.name)}<small>${esc(p.note)}</small></td><td>${esc(p.price)}</td></tr>`,
+  const rules = RULES.map(([k, v]) => `<div class="r"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+  const built = BUILT_ON.map((b) => `<a class="mono" href="${esc(b.href)}"><i></i>${esc(b.name)}</a>`).join("");
+  const prin = PRINCIPLES.map(([h, p]) => `<div><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join("");
+  const road = ROADMAP.map(
+    (r) =>
+      `<div class="step"><div class="rn">${esc(r.n)}</div><div><h4>${esc(r.title)}</h4><p>${esc(r.text)}</p></div><span class="st mono${r.now ? " now" : ""}">${esc(r.status)}</span></div>`,
   ).join("");
-  const safety = SAFETY.map((s) => `<li>${esc(s)}</li>`).join("");
   const faq = FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
   const body = `
-<div class="hero"><div class="wrap">
-<h1>Equip your Bot<span class="dot">.</span></h1>
-<p class="lead">${esc(BRAND.oneLiner)}</p>
-<div class="cta"><a class="btn primary" href="/start">Add to Grok Bot</a><a class="btn ghost" href="/safety">How it stays safe</a></div>
-<p class="note">${esc(BRAND.disclaimer)}</p>
-</div></div>
-<section id="how"><div class="wrap"><h2>How it works</h2><div class="grid3">${how}</div></div></section>
-<section><div class="wrap"><h2>What your Bot can pay for</h2><table class="price">${prices}</table><p class="note">List prices of the tools on Raeto. Paid per call, only when the call works.</p></div></section>
-<section><div class="wrap"><h2>Safe by default</h2><ul class="checks">${safety}</ul></div></section>
-<section><div class="wrap"><h2>Built in public</h2><p class="prose">We ship something every day and post it on X. Numbers come from the chain, not from screenshots. Follow <a href="${esc(BRAND.x)}">${esc(BRAND.xHandle)}</a>.</p></div></section>
-<section><div class="wrap"><h2>Questions</h2>${faq}</div></section>`;
-  return layout({
-    title: "",
-    description: BRAND.oneLiner,
-    path: "/",
-    origin,
-    body,
-  });
+<section class="hero" style="padding:0;border:0">
+${ART}
+<div class="hgrid">
+<div>
+<div class="chip mono"><i></i>For Grok Bot owners · Robinhood Chain</div>
+<h1>Fortify<br>your <mark>Bot</mark></h1>
+<p class="lead">Give your Grok Bot <b>money, not your keys.</b> A vault you own on Robinhood Chain, rules the chain enforces, a check before every payment, and cards right in the chat.</p>
+<div class="cta"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="#how">How it works</a></div>
+<p class="status mono">${esc(BRAND.status)}</p>
+</div>
+<div class="panel" aria-label="Example of the Munio cards inside a Grok Bot chat">
+<div class="ph mono"><b>Grok Bot</b>Example</div>
+<div class="msg">Before you buy anything, check every token that launched today.</div>
+<div class="say">Checked 14 tokens, paid <code>$0.14</code> from my vault. Skipping 3 that look unsafe.</div>
+<div class="card"><div class="ct mono"><span>Munio check · payment</span><span class="ok">● Approved</span></div>
+<ul class="checks"><li>Payee on your list<span>✓</span></li><li>Within $0.50 per payment<span>✓</span></li><li>Price matches market<span>✓</span></li><li>Inside today's limit<span>✓</span></li></ul></div>
+<div class="card"><div class="ct mono"><span>Munio vault</span><span class="ok">● Rules locked</span></div>
+<div class="amt">$48.27<small>in the vault</small></div>
+<div class="bar"><i></i></div>
+<div class="row"><span>Today $3.10</span><span>Daily limit $5.00</span></div></div>
+</div>
+</div>
+<div class="credit mono">${esc(BRAND.artCredit)}</div>
+</section>
+
+<section id="how"><div class="w">
+<div class="eyebrow mono">How Munio works</div>
+<h2>Four layers between your Bot and your money.</h2>
+<p class="sub">Your Bot does the work. Munio makes sure the money only goes where you said.</p>
+<div class="plates">${layers}</div>
+</div></section>
+
+<section><div class="w split">
+<div>
+<div class="eyebrow mono">Rules your Bot can't break</div>
+<h2>Set it once. <em>The chain holds the line.</em></h2>
+<p class="sub">If Munio went offline tomorrow, the rules would still hold. If someone tricked your Bot, the rules would still hold. If your Bot's key leaked, the most that could ever leave your vault is one day's limit.</p>
+<div class="links2">${built}</div>
+</div>
+<div class="rules">${rules}<div class="cap mono">Example rule set</div></div>
+</div></section>
+
+<section class="dark" id="vault"><div class="w">
+<div class="eyebrow mono">The Open Vault · Phase II</div>
+<h2>A key anyone can use.<br><em>Money nobody can take.</em></h2>
+<p class="sub">A small vault with a few dollars and a public Bot key. Its rules only let money move between Munio's own vaults, a little each day. When it opens, every number here will be read straight from the chain.</p>
+<div class="vaultbox">
+<div><b>A few dollars</b><p>Small on purpose. It proves the rules, not our budget.</p></div>
+<div><b>Public key</b><p>Published the day Phase II opens. Anyone can try it.</p></div>
+<div><b class="e">$0 taken</b><p>The only number that matters. Check it on-chain.</p></div>
+</div>
+</div></section>
+
+<section><div class="w">
+<div class="eyebrow mono">Principles</div>
+<h2>Built like a fortress.</h2>
+<div class="prin">${prin}</div>
+</div></section>
+
+<section id="road"><div class="w">
+<div class="eyebrow mono">Roadmap</div>
+<h2>Proof first. Token after.</h2>
+<p class="sub">Every phase ends with something you can check yourself.</p>
+<div class="road">${road}</div>
+</div></section>
+
+<section><div class="w">
+<div class="eyebrow mono">Questions</div>
+${faq}
+</div></section>
+
+<section class="final">${ART.replace('class="art"', 'class="art" loading="lazy"')}<div class="w">
+<div class="eyebrow mono">${esc(BRAND.meaning)}</div>
+<h2>Fortify your Bot.</h2>
+<div class="cta" style="justify-content:center"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="/safety">How it stays safe</a></div>
+</div></section>`;
+  return layout({ title: "", description: BRAND.oneLiner, path: "/", origin, body, solid: false });
+}
+
+function textPage({ title, description, path, origin, inner }) {
+  const body = `<main class="page"><div class="w prose">${inner}</div></main>`;
+  return layout({ title, description, path, origin, body });
 }
 
 function start(origin) {
-  const msg = setupMessage(origin);
-  const deep = `grokbot://app/v1/prompt?text=${encodeURIComponent(msg)}`;
-  const body = `<div class="wrap prose">
-<h1>Add Munio to your Grok Bot</h1>
-<p>About five minutes. You need a Grok Bot and a few dollars.</p>
-<ol class="steps">
-<li><b>Open a small wallet.</b> Sign in at <a href="https://raeto.cc">raeto.cc</a>, add a few dollars, and create an agent wallet with a daily limit. Copy its agent key.</li>
-<li><b>Send your Bot the setup message.</b> On a device with Grok Bot, tap <a class="btn primary" href="${esc(deep)}">Open in Grok Bot</a> or copy this:
-<pre class="copy">${esc(msg)}</pre></li>
-<li><b>Paste the key into the secure card.</b> When the Bot asks, paste the agent key into its secure secret card. The key is never shown to the Bot or written into the chat.</li>
-<li><b>Ask to see the wallet.</b> Say "show my wallet". The card shows what's left, what was spent today and the daily limit.</li>
-</ol>
-<p class="note">Start small. Put in only what you would be fine losing. Munio is free; your Bot pays per call from its own wallet.</p>
-</div>`;
-  return layout({
+  return textPage({
     title: "Start",
-    description: "Add a spending wallet to your Grok Bot in about five minutes.",
+    description: "Munio is being built in public. Follow the build.",
     path: "/start",
     origin,
-    body,
+    inner: `<p class="mono">Phase I · Forge</p>
+<h1>Not live yet</h1>
+<p>Munio is being forged in public: the vault, the rules, the check and the cards inside Grok Bot. Nothing here asks you for money or keys today.</p>
+<p>Each step is posted on X with links you can check. Follow <a href="${esc(BRAND.x)}">${esc(BRAND.xHandle)}</a> to know the day setup opens.</p>
+<p>${esc(BRAND.safetyLine)}</p>`,
   });
 }
 
 function safety(origin) {
-  const body = `<div class="wrap prose">
+  return textPage({
+    title: "Safety",
+    description: "How Munio keeps your Bot's money safe, and what can still go wrong.",
+    path: "/safety",
+    origin,
+    inner: `<p class="mono">Safety</p>
 <h1>How Munio stays safe</h1>
-<p>Bots that can spend money should not hold your card. Munio gives your Bot a separate wallet with hard limits, and keeps nothing of yours.</p>
-<h2>Limits your Bot can't change</h2>
-<p>The daily limit and pause switch live on the wallet's account. They are checked on every call and every payment. Your Bot's key can spend inside the limit; it cannot raise the limit, unpause itself or move money out.</p>
-<h2>Nothing stored on Munio</h2>
-<p>Munio's server keeps no keys, no balances and no request logs. Each request carries the key from your Bot to the wallet account and back. If Munio disappeared tomorrow, your money would still be in your wallet account.</p>
-<h2>Your card stays yours</h2>
-<p>Your Bot never sees your bank card. It can only spend what you deliberately put in its wallet.</p>
+<p>Bots that spend money should not hold your card or your keys. Munio gives your Bot a vault with hard limits and keeps nothing of yours.</p>
+<h2>Your vault, your keys</h2>
+<p>Your money sits in a Safe vault on Robinhood Chain that you own. You hold the main key. Munio never holds your funds or your main key, and you can withdraw at any time.</p>
+<h2>Rules on-chain</h2>
+<p>Your Bot gets a limited key. The rules for that key (who it may pay, how much per payment, how much per day) are set with Zodiac Roles and enforced by the chain. They hold even if Munio is offline or your Bot is tricked. Only you can change them.</p>
+<h2>A check before payments</h2>
+<p>Payments that go through Munio are checked first: payee, token and price. Anything outside your rules is blocked, and anything above your line asks you in the chat. The check runs on Munio's server, so it only sees payments made through Munio. The on-chain rules apply to every payment.</p>
 <h2>What can still go wrong</h2>
 <ul>
-<li>The wallet account is run by Raeto. Keep balances small.</li>
-<li>Anyone who gets your wallet key can spend up to the daily limit. Pause the wallet and make a new key if you think it leaked.</li>
-<li>Fake copies of Munio may appear. The only address is <span class="mono">munio.cc</span> and the only account is <a href="${esc(BRAND.x)}">${esc(BRAND.xHandle)}</a>. We never DM first and never ask for keys or seed phrases.</li>
+<li>Some services take payment by signature, not by a plain transfer. Those payments come from a small spending pocket that the vault refills, up to your daily limit. If your Bot's key leaked, what is in the pocket could be lost.</li>
+<li>Rules set wrong can let money go where you did not mean. Start small and read your rules back in the chat.</li>
+<li>Safe and Zodiac Roles are audited and widely used, but no code is risk-free.</li>
+<li>Fake copies of Munio may appear. ${esc(BRAND.safetyLine)}</li>
 </ul>
-<p>Found a security problem? Write to <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>.</p>
-</div>`;
-  return layout({ title: "Safety", description: "How Munio keeps your Bot's spending safe.", path: "/safety", origin, body });
+<p>Found a security problem? Write to <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>.</p>`,
+  });
 }
 
 function privacy(origin) {
-  const body = `<div class="wrap prose">
+  return textPage({
+    title: "Privacy",
+    description: "Munio stores nothing and tracks nothing.",
+    path: "/privacy",
+    origin,
+    inner: `<p class="mono">Privacy</p>
 <h1>Privacy</h1>
-<p>No accounts, no cookies, no analytics, no tracking pixels. This site loads nothing from other sites.</p>
-<p>Munio's server does not store requests, keys or balances. Requests pass through Cloudflare, which hosts this site, and calls your Bot makes go to the wallet account on Raeto.</p>
-<p>Questions: <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>.</p>
-</div>`;
-  return layout({ title: "Privacy", description: "Munio stores nothing and tracks nothing.", path: "/privacy", origin, body });
+<p>No accounts, no cookies, no analytics, no tracking pixels, no scripts. This site loads nothing from other sites.</p>
+<p>Munio's server does not store requests, keys or balances. Requests pass through Cloudflare, which hosts this site.</p>
+<p>Questions: <a href="mailto:${esc(BRAND.email)}">${esc(BRAND.email)}</a>.</p>`,
+  });
 }
 
 function terms(origin) {
-  const body = `<div class="wrap prose">
+  return textPage({
+    title: "Terms",
+    description: "Terms of use for Munio.",
+    path: "/terms",
+    origin,
+    inner: `<p class="mono">Terms</p>
 <h1>Terms</h1>
 <p>Munio is provided as is, without warranties. Use it at your own risk and with small amounts.</p>
-<p>Nothing here is financial advice. Munio does not hold your funds; your wallet account and the tools your Bot pays for are run by third parties under their own rules.</p>
-<p>${esc(BRAND.disclaimer)}</p>
-</div>`;
-  return layout({ title: "Terms", description: "Terms of use for Munio.", path: "/terms", origin, body });
+<p>Nothing here is financial advice. Munio does not hold your funds; your vault and the services your Bot pays for run under their own rules.</p>
+<p>${esc(BRAND.disclaimer)}</p>`,
+  });
 }
 
 function notFound(origin) {
-  const body = `<div class="wrap prose"><h1>Not here</h1><p><a href="/">Back to Munio</a></p></div>`;
-  return layout({ title: "Not found", description: BRAND.oneLiner, path: "/404", origin, body });
-}
-
-function b64ToBytes(b64) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+  return textPage({
+    title: "Not found",
+    description: BRAND.oneLiner,
+    path: "/404",
+    origin,
+    inner: `<h1>Not here</h1><p><a href="/">Back to Munio</a></p>`,
+  });
 }
 
 const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY_HEADERS };
 const PAGES = { "/": home, "/start": start, "/safety": safety, "/privacy": privacy, "/terms": terms };
 
 // Returns a Response for site paths, or null if the path is not a site page.
+// Images, fonts, the favicon and the link preview are static files in public/, served before this Worker runs.
 export function sitePage(url, method) {
   if (method !== "GET" && method !== "HEAD") return null;
   const origin = url.origin;
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   if (PAGES[path]) return new Response(PAGES[path](origin), { headers: HTML });
-  if (path === "/favicon.svg")
-    return new Response(FAVICON_SVG, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" } });
-  if (path === "/og.png")
-    return new Response(b64ToBytes(OG_PNG_B64), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
-  if (path === "/apple-touch-icon.png")
-    return new Response(b64ToBytes(APPLE_TOUCH_PNG_B64), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
   if (path === "/robots.txt")
     return new Response("User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   if (path === "/.well-known/security.txt")
-    return new Response(`Contact: mailto:${BRAND.email}\nPreferred-Languages: en\n`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response(`Contact: mailto:${BRAND.email}\nPreferred-Languages: en\n`, {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   return null;
 }
 
