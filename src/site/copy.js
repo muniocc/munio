@@ -204,15 +204,7 @@ export const AUDIT_LINKS = [
   ["Zodiac Roles audits and versions", "https://docs.zodiac.eco/developers/roles/deployments"],
 ];
 
-// Promises: every "Next: ..." we post, with the day we said it and the day it was done.
-export const PROMISES = [
-  {
-    said: "2 Dec 2026",
-    text: "The first Safe on Robinhood Chain, and the first payment the chain refuses.",
-    href: "https://x.com/muniocc/status/2128018035290358150",
-    done: null,
-  },
-];
+export { PROMISES } from "./promises.js";
 
 // Security and privacy problems we fixed, each with its commit.
 export const FIXES = [
