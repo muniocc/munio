@@ -176,8 +176,29 @@ export const DEMO = [
   },
 ];
 
+// Forge progress, shown on /docs. Done means done and checkable; nothing here is live until launch.
+export const PROGRESS = [
+  ["Rules on Safe and Zodiac Roles v2, simulated on Robinhood Chain: 22 of 22 cases", true],
+  ["The check before payments: agrees with the chain on 14 of 14 payments", true],
+  ["Reading each Safe's rules and limits straight from the chain", true],
+  ["MCP server: setup, status, check and pay (not served yet)", true],
+  ["The in-chat card: the Safe and the check verdict", true],
+  ["The signing page for the owner's own wallet (closed until launch)", true],
+  ["First Safe on Robinhood Chain, with our own small funds", false],
+  ["First payment the chain refuses, with a transaction link", false],
+  ["Tested inside a real Grok Bot", false],
+  ["Launch: Munio opens and the token goes live the same day", false],
+];
+
 // Ship log. Dates in UTC. Every entry says what shipped and, where there is one, where to check it.
 export const LOG = [
+  {
+    date: "2 Dec 2026",
+    title: "Docs and the Forge progress",
+    text: "One page on how Munio works: what the Bot's key can and cannot do, setup in your own wallet, the proof, the limits said first, and where Forge stands: 6 of 10 done, nothing live yet.",
+    href: "/docs",
+    link: "munio.cc/docs",
+  },
   {
     date: "2 Dec 2026",
     title: "The rules, tested against the real contracts",

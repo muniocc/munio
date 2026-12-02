@@ -92,7 +92,7 @@ Don't trust us, check. The code is here under the MIT license, the contracts abo
 
 <p align="center"><img src="docs/assets/roadmap.jpg" alt="No token before a working product." width="100%"></p>
 
-No token before a working product: Munio opens to every Grok Bot and its token goes live on the same day. Every phase ends with something you can check yourself. What shipped, day by day: [munio.cc/log](https://munio.cc/log) and [CHANGELOG.md](CHANGELOG.md).
+No token before a working product: Munio opens to every Grok Bot and its token goes live on the same day. Every phase ends with something you can check yourself. How it works in detail, and where Forge stands: [munio.cc/docs](https://munio.cc/docs). What shipped, day by day: [munio.cc/log](https://munio.cc/log) and [CHANGELOG.md](CHANGELOG.md).
 
 ## This repository
 
