@@ -29,17 +29,56 @@ const shareLink = (text, path) =>
   `<a class="share mono" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&amp;url=${encodeURIComponent(SITE + path)}">Share</a>`;
 const VERDICT = { ok: "pass", bad: "block", ask: "ask you", skip: "skipped" };
 
+// The Munio coin, in 3D with CSS only: two faces and a stack of rim layers, spun by the stylesheet.
+function coin3d(size) {
+  const rim = Array.from({ length: 11 }, (_, k) => `<i style="--z:${k - 5}"></i>`).join("");
+  return `<div class="coin3d" style="--size:${size}px" aria-hidden="true"><div class="spin">${rim}<div class="face front">M</div><div class="face back">M</div></div></div>`;
+}
+
+// Embers rising from the forge. Fixed pseudo-random values so every render is the same.
+function embers(n = 22) {
+  let seed = 7;
+  const r = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const x = (24 + r() * 40).toFixed(1);
+    const dx = Math.round(-60 + r() * 120);
+    const t = (6 + r() * 7).toFixed(1);
+    const d = (-r() * 12).toFixed(1);
+    const sz = (1.5 + r() * 2.5).toFixed(1);
+    out.push(`<i style="--x:${x}%;--dx:${dx}px;--t:${t}s;--d:${d}s;--s:${sz}px"></i>`);
+  }
+  return `<div class="embers" aria-hidden="true">${out.join("")}</div>`;
+}
+
+const MARQUEE = [
+  "Check a token for one cent",
+  "Pay per call in USDG",
+  "Cap every day",
+  "Block unknown payees",
+  "Ask before big payments",
+  "Never withdraw",
+  "Pause in one tap",
+  "Rules on-chain",
+  "No self-approval",
+  "Your vault, your keys",
+];
+function marquee() {
+  const items = MARQUEE.map((m) => `<span>${esc(m)}</span>`).join("");
+  return `<div class="marquee mono" aria-hidden="true"><div class="track">${items}${items}</div></div>`;
+}
+
 function demoBlock() {
   const inputs = DEMO.map((d, i) => `<input type="radio" name="demo" id="d-${d.id}"${i === 0 ? " checked" : ""}>`).join("");
   const tabs = DEMO.map((d, i) => `<label for="d-${d.id}"><i>${["I", "II", "III", "IV"][i]}</i>${esc(d.tab)}</label>`).join("");
   const scenes = DEMO.map((d) => {
-    const checks = d.check.map(([t, v]) => `<li>${esc(t)} <span class="v-${v}">${VERDICT[v]}</span></li>`).join("");
+    const checks = d.check.map(([t, v], k) => `<li style="--i:${k}">${esc(t)} <span class="v-${v}">${VERDICT[v]}</span></li>`).join("");
     return `<div class="scn s-${d.id}">
 <div class="ph mono"><b>What happens</b>Example</div>
 <div class="msg">${esc(d.ask)}</div>
 <div class="say">${esc(d.bot)}</div>
 <div class="lane"><div><div class="ct mono"><span>Munio check</span></div><ul>${checks}</ul></div>
-<div><div class="ct mono"><span>On-chain rules</span></div><ul><li>${esc(d.chain[0])} <span class="v-${d.chain[1]}">${VERDICT[d.chain[1]]}</span></li></ul></div></div>
+<div><div class="ct mono"><span>On-chain rules</span></div><ul><li style="--i:${d.check.length}">${esc(d.chain[0])} <span class="v-${d.chain[1]}">${VERDICT[d.chain[1]]}</span></li></ul></div></div>
 <div class="result ${d.tone}">${esc(d.result)}</div></div>`;
   }).join("");
   return `<div class="demo">${inputs}<div class="tabs">${tabs}</div><div class="stage">${scenes}</div></div>`;
@@ -109,28 +148,34 @@ function home(origin) {
   const body = `
 <section class="hero" style="padding:0;border:0">
 ${ART}
+<div class="glow" aria-hidden="true"></div>
+${embers()}
 <div class="hgrid">
 <div>
-<div class="chip mono"><i></i>For Grok Bot owners · Robinhood Chain</div>
-<h1>Fortify<br>your <mark>Bot</mark></h1>
-<p class="lead">Give your Grok Bot <b>money, not your keys.</b> A vault you own on Robinhood Chain, rules the chain enforces, a check before every payment, and cards right in the chat.</p>
-<div class="cta"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="#how">How it works</a></div>
-<p class="status mono">${esc(BRAND.status)}</p>
+<div class="chip mono in" style="--at:.1s"><i></i>For Grok Bot owners · Robinhood Chain</div>
+<h1 class="in" style="--at:.25s">Fortify<br>your <mark>Bot</mark></h1>
+<p class="lead in" style="--at:.45s">Give your Grok Bot <b>money, not your keys.</b> A vault you own on Robinhood Chain, rules the chain enforces, a check before every payment, and cards right in the chat.</p>
+<div class="cta in" style="--at:.6s"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="#how">How it works</a></div>
+<p class="status mono in" style="--at:.75s"><i class="live"></i>${esc(BRAND.status)}</p>
 </div>
-<div class="panel" aria-label="Example of the Munio cards inside a Grok Bot chat">
-<div class="ph mono"><b>Grok Bot</b>Example</div>
-<div class="msg">Before you buy anything, check every token that launched today.</div>
-<div class="say">Checked 14 tokens, paid <code>$0.14</code> from my vault. Skipping 3 that look unsafe.</div>
-<div class="card"><div class="ct mono"><span>Munio check · payment</span><span class="ok">● Approved</span></div>
-<ul class="checks"><li>Payee on your list<span>✓</span></li><li>Within $0.50 per payment<span>✓</span></li><li>Price matches market<span>✓</span></li><li>Inside today's limit<span>✓</span></li></ul></div>
-<div class="card"><div class="ct mono"><span>Munio vault</span><span class="ok">● Rules locked</span></div>
+<div class="pwrap">
+${coin3d(104)}
+<div class="panel in" style="--at:.2s" aria-label="Example of the Munio cards inside a Grok Bot chat">
+<div class="ph mono"><b>Grok Bot</b><span>&middot; Example</span></div>
+<div class="msg in" style="--at:.7s">Before you buy anything, check every token that launched today.</div>
+<div class="say in" style="--at:1.3s">Checked 14 tokens, paid <code>$0.14</code> from my vault. Skipping 3 that look unsafe.</div>
+<div class="card in" style="--at:1.8s"><div class="ct mono"><span>Munio check · payment</span><span class="ok pop" style="--at:3.1s">● Approved</span></div>
+<ul class="checks"><li class="in" style="--at:2.05s">Payee on your list<span class="pop" style="--at:2.25s">✓</span></li><li class="in" style="--at:2.3s">Within $0.50 per payment<span class="pop" style="--at:2.5s">✓</span></li><li class="in" style="--at:2.55s">Price matches market<span class="pop" style="--at:2.75s">✓</span></li><li class="in" style="--at:2.8s">Inside today's limit<span class="pop" style="--at:3s">✓</span></li></ul></div>
+<div class="card in" style="--at:3.3s"><div class="ct mono"><span>Munio vault</span><span class="ok">● Rules locked</span></div>
 <div class="amt">$48.27<small>in the vault</small></div>
-<div class="bar"><i></i></div>
+<div class="bar"><i style="--at:3.6s"></i></div>
 <div class="row"><span>Today $3.10</span><span>Daily limit $5.00</span></div></div>
+</div>
 </div>
 </div>
 <div class="credit mono">${esc(BRAND.artCredit)}</div>
 </section>
+${marquee()}
 
 <section id="how"><div class="w">
 <div class="eyebrow mono">How Munio works</div>
@@ -156,10 +201,13 @@ ${demoBlock()}
 <div class="rules">${rules}<div class="cap mono">Example rule set</div></div>
 </div></section>
 
-<section class="dark" id="vault"><div class="w">
+<section class="dark" id="vault"><div class="w"><div class="vgrid"><div>
 <div class="eyebrow mono">The Open Vault · Phase II ${shareLink("A small vault with a public Bot key. Money nobody can take. Fortify your Bot.", "/#vault")}</div>
 <h2>A key anyone can use.<br><em>Money nobody can take.</em></h2>
 <p class="sub">A small vault with a few dollars and a public Bot key. Its rules only let money move between Munio's own vaults, a little each day. When it opens, every number here will be read straight from the chain.</p>
+</div>
+<div class="dial" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="dialcoin">${coin3d(116)}</div></div>
+</div>
 <div class="vaultbox">
 <div><b>A few dollars</b><p>Small on purpose. It proves the rules, not our budget.</p></div>
 <div><b>Public key</b><p>Published the day Phase II opens. Anyone can try it.</p></div>
@@ -186,6 +234,7 @@ ${faq}
 </div></section>
 
 <section class="final">${ART.replace('class="art"', 'class="art" loading="lazy"')}<div class="w">
+<div class="fcoin">${coin3d(150)}</div>
 <div class="eyebrow mono">${esc(BRAND.meaning)}</div>
 <h2>Fortify your Bot.</h2>
 <div class="cta" style="justify-content:center"><a class="btn ember" href="${esc(BRAND.x)}">Follow the build →</a><a class="btn glass" href="/safety">How it stays safe</a></div>

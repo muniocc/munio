@@ -120,6 +120,83 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}foo
 #d-trick:checked~.tabs label[for=d-trick]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-trick:checked~.stage .s-trick{display:block}#d-trick:focus-visible~.tabs label[for=d-trick]{outline:2px solid var(--ember);outline-offset:2px}
 #d-leak:checked~.tabs label[for=d-leak]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-leak:checked~.stage .s-leak{display:block}#d-leak:focus-visible~.tabs label[for=d-leak]{outline:2px solid var(--ember);outline-offset:2px}
 #d-ask:checked~.tabs label[for=d-ask]{background:var(--ink);color:var(--bone);border-color:var(--ink)}#d-ask:checked~.stage .s-ask{display:block}#d-ask:focus-visible~.tabs label[for=d-ask]{outline:2px solid var(--ember);outline-offset:2px}
+/* ---------- motion: CSS only, no scripts ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes fill{from{width:0}}
+@keyframes kb{from{transform:scale(1.03) translate(0,0)}to{transform:scale(1.13) translate(-1.2%,-1.5%)}}
+@keyframes flicker{0%,100%{opacity:.75}12%{opacity:.95}24%{opacity:.7}38%{opacity:1}52%{opacity:.8}66%{opacity:.98}80%{opacity:.72}}
+@keyframes ember{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}65%{opacity:.85}100%{transform:translate(var(--dx),-78vh) scale(.35);opacity:0}}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shine{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+@keyframes sweep{0%,72%{left:-60%}100%{left:140%}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,91,31,.55)}100%{box-shadow:0 0 0 10px rgba(255,91,31,0)}}
+@keyframes mark{from{background-size:0% 100%;color:var(--bone)}to{background-size:100% 100%;color:#1A0802}}
+@keyframes scn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes rv{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) var(--at,0s) both}
+.pop{display:inline-block;animation:pop .45s cubic-bezier(.3,1.6,.5,1) var(--at,0s) both}
+.bar i{animation:fill 1.6s cubic-bezier(.2,.8,.2,1) var(--at,0s) both}
+h1 mark{background-repeat:no-repeat;background-size:100% 100%;animation:mark .9s cubic-bezier(.2,.8,.2,1) .8s both}
+.hero .art{animation:kb 42s ease-in-out infinite alternate;transform-origin:45% 70%}
+.glow{position:absolute;left:36%;top:78%;width:70vw;height:70vw;max-width:1100px;max-height:1100px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,128,48,.30),rgba(255,91,31,.08) 38%,transparent 62%);mix-blend-mode:screen;animation:flicker 3.4s steps(1,end) infinite}
+.embers{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.embers i{position:absolute;left:var(--x);bottom:-8px;width:var(--s);height:var(--s);border-radius:50%;background:#FFC38A;box-shadow:0 0 6px 2px rgba(255,120,40,.85);opacity:0;animation:ember var(--t) linear var(--d) infinite}
+.status .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:10px;vertical-align:1px;animation:ping 1.8s ease-out infinite}
+.btn.ember{position:relative;overflow:hidden}
+.btn.ember:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:sweep 5.5s ease-in-out 2.5s infinite}
+.btn{transition:transform .25s ease,box-shadow .25s ease}.btn:hover{transform:translateY(-2px)}
+/* the coin */
+.coin3d{position:relative;width:var(--size,120px);height:var(--size,120px);perspective:700px;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 14px 28px rgba(255,91,31,.45))}
+.coin3d .spin{position:absolute;inset:0;transform-style:preserve-3d;animation:spin 9s linear infinite}
+.coin3d .face,.coin3d i{position:absolute;inset:0;border-radius:50%}
+.coin3d i{background:radial-gradient(circle at 40% 35%,#D9561A,#9A2C07);transform:translateZ(calc(var(--z)*1px))}
+.coin3d .face{display:grid;place-items:center;padding-top:calc(var(--size,120px)*.04);font:700 calc(var(--size,120px)*.52)/1 Cinzel,serif;color:#2A0D02;background:radial-gradient(circle at 35% 30%,#FFD9B5,#FF8A3D 30%,#E0430E 68%,#7E1E05);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),inset 0 6px 8px rgba(255,255,255,.45);backface-visibility:hidden;overflow:hidden}
+.coin3d .face:after{content:"";position:absolute;inset:7%;border-radius:50%;border:1.5px solid rgba(42,13,2,.3)}
+.coin3d .face:before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);background-size:260% 100%;animation:shine 4.5s ease-in-out infinite}
+.coin3d .front{transform:translateZ(6px)}
+.coin3d .back{transform:rotateY(180deg) translateZ(6px)}
+.pwrap{position:relative}
+.pwrap .coin3d{position:absolute;right:-30px;top:-58px;z-index:2}
+.pwrap .ph{justify-content:flex-start;gap:10px}
+.fcoin{display:flex;justify-content:center;margin:0 0 30px}
+/* marquee */
+.marquee{background:var(--night);color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:18px 0;position:relative}
+.marquee:before,.marquee:after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:1;pointer-events:none}
+.marquee:before{left:0;background:linear-gradient(90deg,var(--night),transparent)}.marquee:after{right:0;background:linear-gradient(270deg,var(--night),transparent)}
+.track{display:flex;gap:48px;width:max-content;animation:marquee 48s linear infinite}
+.track span{display:inline-flex;align-items:center;gap:14px;white-space:nowrap}
+.track span:before{content:"";width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD2A8,#FF8A3D 40%,#E0430E)}
+.marquee:hover .track{animation-play-state:paused}
+/* open vault dial */
+.vgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.dial{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:0 auto}
+.ring{position:absolute;border-radius:50%}
+.r1{inset:0;background:repeating-conic-gradient(rgba(246,241,231,.45) 0deg 1deg,transparent 1deg 6deg);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 71%,transparent 72%);mask:radial-gradient(circle,transparent 63%,#000 64%,#000 71%,transparent 72%);animation:turn 70s linear infinite}
+.r2{inset:13%;border:1.5px dashed rgba(255,138,61,.55);animation:turn 38s linear infinite reverse}
+.r3{inset:24%;background:radial-gradient(circle,rgba(255,110,40,.35),transparent 68%);animation:breathe 3.6s ease-in-out infinite}
+.dialcoin{position:absolute;inset:0;display:grid;place-items:center}
+/* small life everywhere */
+.plate{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .35s ease}
+.plate:hover{transform:translateY(-6px);border-color:#E7B48F;box-shadow:0 1px 0 #fff inset,0 34px 60px -30px rgba(255,91,31,.38)}
+.plate:hover .num{text-shadow:0 0 18px rgba(255,91,31,.55)}
+.st.now{animation:ping 1.8s ease-out infinite}
+.tabs label{transition:background .25s ease,color .25s ease,border-color .25s ease,transform .25s ease}.tabs label:hover{transform:translateX(4px)}
+.scn{animation:scn .45s cubic-bezier(.2,.8,.2,1) both}
+.lane li{animation:rise .4s ease both;animation-delay:calc(var(--i,0)*.16s + .25s)}
+.result{animation:rise .45s ease .95s both}
+details summary{transition:color .2s ease}details summary:hover{color:var(--ember)}
+.links2 a{transition:background .2s ease,transform .2s ease}.links2 a:hover{transform:translateY(-2px)}
+@supports (animation-timeline: view()){
+ section:not(.hero) .eyebrow,section:not(.hero) h2,section:not(.hero) .sub,.plate,.rules,.vaultbox,.step,.prin>div,section details,.demo,.links2,.dial,.log article{animation:rv linear both;animation-timeline:view();animation-range:entry 5% cover 26%}
+ .plate:nth-child(2),.prin>div:nth-child(2){animation-range:entry 12% cover 30%}
+ .plate:nth-child(3),.prin>div:nth-child(3){animation-range:entry 19% cover 34%}
+ .plate:nth-child(4),.prin>div:nth-child(4){animation-range:entry 26% cover 38%}
+}
 /* text pages */
 .page{background:var(--paper);padding:72px 0 110px}
 .prose{max-width:760px}
@@ -130,8 +207,9 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}foo
 @media (max-width:900px){
  .links{display:none}.hgrid{grid-template-columns:1fr;padding:96px 20px 48px}.w{padding:0 20px}nav{padding:18px 20px}
  .plates,.prin{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.vaultbox{grid-template-columns:1fr}
- .demo{grid-template-columns:1fr}.lane{grid-template-columns:1fr}.log article{grid-template-columns:1fr;gap:6px}
+ .demo{grid-template-columns:1fr}.vgrid{grid-template-columns:1fr}.pwrap .coin3d{right:-6px;top:-46px;--size:84px!important}.lane{grid-template-columns:1fr}.log article{grid-template-columns:1fr;gap:6px}
  .step{grid-template-columns:56px 1fr}.st{grid-column:2;justify-self:start}section{padding:80px 0}.credit{left:20px}
 }
 @media (max-width:560px){.plates,.prin{grid-template-columns:1fr}nav .btn{display:none}.hero .art{object-position:46% 70%}}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important}.embers,.glow{display:none}}
 `;
