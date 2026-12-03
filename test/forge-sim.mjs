@@ -45,19 +45,23 @@ function reason(hex) {
   return name;
 }
 
-// The public node sometimes answers "upstream connect error" or "failed to call backend endpoint": retry those, up to 3 tries.
-async function rpc(method, params, tries = 3) {
+// The public node sometimes answers "upstream connect error", "failed to call backend endpoint" or, when called
+// too often, "Too Many Requests": retry those, waiting longer each time (2, 4, 8, 16, 30 s).
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BUSY = /backend|upstream|timeout|rate|too many|unavailable|fetch failed/i;
+async function rpc(method, params, tries = 6) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })
+        .catch((e) => { throw Object.assign(new Error(`${method}: ${e.message}`), { transient: true }); });
       const text = await r.text();
       let j;
       try { j = JSON.parse(text); } catch { throw Object.assign(new Error(`${method}: node said ${text.slice(0, 60)}`), { transient: true }); }
-      if (j.error) throw Object.assign(new Error(`${method}: ${JSON.stringify(j.error)}`), { transient: /backend|upstream|timeout|rate|too many/i.test(JSON.stringify(j.error)) });
+      if (j.error) throw Object.assign(new Error(`${method}: ${JSON.stringify(j.error)}`), { transient: BUSY.test(JSON.stringify(j.error)) });
       return j.result;
     } catch (e) {
       if (!e.transient || i >= tries) throw e;
-      await new Promise((r) => setTimeout(r, 2000 * i));
+      await sleep(Math.min(2000 * 2 ** (i - 1), 30000));
     }
   }
 }
@@ -93,11 +97,12 @@ const logs = await rpc("eth_getLogs", [{ address: ADDR.usdg, topics: [TRANSFER_T
 const seen = [...new Set(logs.map((l) => "0x" + l.topics[2].slice(-40)))].slice(-60);
 let HOLDER = null;
 let best = 0n;
+const START = usd(100);
 for (const a of seen) {
   const bal = BigInt(await rpc("eth_call", [{ to: ADDR.usdg, data: encodeCall(SEL.balanceOf, ["address"], [a]) }, "latest"]));
   if (bal > best) { best = bal; HOLDER = a; }
+  if (best >= START) break; // one holder with $100 is enough; fewer calls keep the public node from turning us away
 }
-const START = usd(100);
 assert.ok(HOLDER && best >= START, "found a USDG holder with at least 100 USDG, best: " + Number(best) / 1e6);
 const fund = { from: HOLDER, to: ADDR.usdg, data: transferData(SAFE, START) };
 
@@ -179,8 +184,17 @@ console.log("PASS  chain reader: payees, cap and allowance key from the ScopeFun
 const [svc, pocket, safeBal] = r[1].calls.slice(day2.length, day2.length + 3).map((c) => Number(BigInt(c.returnData)) / 1e6);
 console.log(`\nBalances after both days: service $${svc}, Bot pocket $${pocket}, Safe $${safeBal} (started with $${Number(START) / 1e6})`);
 console.log(`Simulated on Robinhood Chain on top of block ${BigInt(head.number)}. Safe ${SAFE}, Roles ${ROLES}. Conditions: ${transferConditions(rules).length} nodes.`);
-// The signing page's setup plan, built and simulated by the server code against the live chain.
-const setupPlan = await planSetup({ owner: OWNER, bot: BOT, payees: [SERVICE], perPaymentUsd: 0.5, dailyUsd: 5, saltNonce: SALT + 1n });
+// The signing page's setup plan, built and simulated by the server code against the live chain. The server's RPC
+// helper retries once, as a live request should; here we can afford to wait if the public node says it is busy.
+async function patiently(fn, waits = [5000, 15000, 30000, 60000]) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= waits.length || !BUSY.test(String(e.message))) throw e;
+      await sleep(waits[i]);
+    }
+  }
+}
+const setupPlan = await patiently(() => planSetup({ owner: OWNER, bot: BOT, payees: [SERVICE], perPaymentUsd: 0.5, dailyUsd: 5, saltNonce: SALT + 1n }));
 assert.equal(setupPlan.steps.length, 4);
 console.log(`PASS  sign page: the 4-step setup for a new Safe ${setupPlan.safe} simulates cleanly on chain before anyone signs`);
 
